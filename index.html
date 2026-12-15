@@ -1517,6 +1517,26 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
 .kern{color:var(--mag);font-weight:700}
+.instel{position:relative}.instel>summary{list-style:none;cursor:pointer}.instel>summary::-webkit-details-marker{display:none}
+.instelpan{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 28px -12px rgba(0,0,0,.4);min-width:230px}
+#minibar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px;padding:6px 10px}
+#minibar[hidden]{display:none}
+#minibar nav{display:flex!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto!important;flex:1;min-width:0;scrollbar-width:none;margin:0!important;padding:0!important;background:none!important;border:0!important}
+#minibar nav::-webkit-scrollbar{display:none}
+#minibar a{flex:0 0 auto;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;letter-spacing:normal;text-transform:none}
+#minibar a[hidden]{display:none}
+#minibar a[aria-current]{background:var(--mag);color:var(--on-mag)}
+#minitimer{font-weight:700;font-variant-numeric:tabular-nums;color:var(--brown);white-space:nowrap;font-size:14.5px}
+#minitimer.laag{color:var(--bad)}
+html{scroll-padding-top:64px}
+.chipsknop{white-space:nowrap}
+#inhoud>.chips{margin-bottom:18px}
+@media (max-width:600px){nav#nav{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;max-width:100%}nav#nav a{flex:0 0 auto!important}nav#nav::-webkit-scrollbar{display:none}}
+.chips.dicht{display:none}
+.stats .meerknop{background:none;border:0;padding:0 0 0 8px;color:var(--mag);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
+.stats.dicht .soorten,.stats.dicht .extra{display:none}
+.codekeys{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.codekeys button{min-width:44px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px ui-monospace,Menlo,Consolas,monospace}
 .uitleg pre code{background:none;padding:0;font-weight:inherit;font-size:inherit;border-radius:0}
 @media (hover:none){.kbd-hint{display:none}}
 .qbox h2{margin-top:10px;margin-bottom:18px;line-height:1.3}
@@ -1553,10 +1573,10 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
  <div class="wrap">
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <div class="row" id="perioden" aria-label="Kies periode"></div>
-   <div class="row">
+   <details class="instel"><summary class="b alt" aria-label="Thema en modus">⚙ Weergave</summary><div class="instelpan">
    <label class="skin">Thema <select id="skin"><option value="kaart">Kaart (standaard)</option><option value="zakelijk">Zakelijk</option><option value="minimaal">Minimaal</option><option value="nacht">Teal</option><option value="krant">Krant</option><option value="terminal">Terminal</option><option value="notitieboek">Notitieboek</option><option value="bento">Bento</option><option value="studio">Studio</option><option value="focus">Focus</option></select></label>
    <label class="skin">Modus <select id="modus"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select></label>
-   </div>
+   </div></details>
   </div>
   <h1>Studiehub ICT</h1>
   <p class="lead" id="sub"></p>
@@ -1573,6 +1593,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
   </nav>
  </div>
 </header>
+<div id="minibar" hidden><nav aria-label="Snelmenu"></nav><span id="minitimer"></span></div>
 
 <main class="band">
  <div class="wrap">
@@ -1581,8 +1602,8 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    <p>Deze periode staat al klaar in je studiehub. Zodra je lesmateriaal (zips, oefenopgaven, projectbestanden) is toegevoegd, komen hier ook flashcards, quizvragen, open vragen, typopdrachten, oefentoetsen en samenvattingen.</p>
   </div>
   <div id="inhoud">
-  <div class="chips" id="chips" aria-label="Kies onderwerpen"></div>
-  <div class="row" id="vbar" style="margin:-6px 0 22px"><button class="b mag" id="vernieuw">Nieuwe vragen</button><span id="vinfo" style="font-size:15px;color:var(--soft)"></span></div>
+  <div class="chips dicht" id="chips" aria-label="Kies onderwerpen"></div>
+  <div class="row" id="vbar" style="margin:-6px 0 22px"><button class="b alt chipsknop" id="chipsknop" aria-expanded="false" aria-controls="chips"></button><button class="b mag" id="vernieuw">Nieuwe vragen</button><span id="vinfo" style="font-size:15px;color:var(--soft)"></span></div>
 
   <section id="v-kaarten">
    <div class="grid">
@@ -1737,7 +1758,7 @@ function loadPeriod(p){
  $('leeg').classList.toggle('hide',!empty);$('inhoud').classList.toggle('hide',empty);
  $('sub').textContent=P.naam+(P.vak?' · '+P.vak:'')+'. Oefen met flashcards, test jezelf met de quiz en open vragen, typ zelf Python en SQL, doe een mix-ronde of oefentoets, en lees de samenvattingen terug. Je voortgang blijft bewaard in deze browser.';
  $('perioden').innerHTML=PIDS.filter(x=>PER[x]).map(x=>'<button class="b '+(x===pid?'':'alt')+'" data-p="'+x+'" aria-pressed="'+(x===pid)+'">'+esc(PER[x].naam)+'<span class="pct" data-pct="'+x+'"></span></button>').join('');
- deck=null;qs=[];ti=rStart('t');oi=rStart('o');gi=rStart('g');mq=[];ex=null;clearInterval(extimer);clearInterval(gTimer);$('navgesprek').hidden=!P.GESPREK;
+ deck=null;qs=[];ti=rStart('t');oi=rStart('o');gi=rStart('g');mq=[];ex=null;clearInterval(extimer);clearInterval(gTimer);$('navgesprek').hidden=!P.GESPREK;{const g=document.querySelector('#minibar a[href="#gesprek"]');if(g)g.hidden=!P.GESPREK}
  chips();stats();renderTopics();
  if(!empty){nextCard();drawT();drawO()}
  route();
@@ -1747,6 +1768,7 @@ function alertMsg(t){let m=document.getElementById('topmsg');if(!m){m=document.c
 
 // chips
 function chips(){
+ const nT=Object.keys(T).length,ck=$('chipsknop'),op=!$('chips').classList.contains('dicht');ck.textContent='Onderwerpen ('+st.on.length+'/'+nT+') '+(op?'▴':'▾');ck.setAttribute('aria-expanded',op);
  $('chips').innerHTML='<button data-k="all" aria-pressed="'+(st.on.length===Object.keys(T).length)+'">Alles</button>'+Object.entries(T).map(([k,v])=>'<button data-k="'+k+'" aria-pressed="'+st.on.includes(k)+'">'+esc(v)+'</button>').join('');
 }
 $('chips').addEventListener('click',e=>{
@@ -1772,11 +1794,13 @@ function voortgang(p,s){
  const done=rows.reduce((a,r)=>a+Math.min(r[1],r[2]),0),tot=rows.reduce((a,r)=>a+r[2],0);
  return {rows,done,tot,pct:tot?Math.round(done/tot*100):0};
 }
+let statsOpen=false;try{statsOpen=localStorage.getItem('ictjou-stats-open')==='1'}catch(e){}
 function stats(){
+ $('stats').classList.toggle('dicht',!statsOpen);
  const v=voortgang(pid,st),fmt1=n=>String(Math.round(n*10)/10).replace('.',','),bar=(a,b)=>'<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+b+'" aria-valuenow="'+a+'"><s style="width:'+(b?Math.min(100,a/b*100):0)+'%"></s></div>';
- $('stats').innerHTML=v&&v.tot?'<div class="prog"><div class="tot"><b>'+v.pct+'%</b><span>'+fmt1(v.done)+' van de '+v.tot+' vragen goed in '+esc(P.naam)+'</span></div>'+bar(v.done,v.tot)+
+ $('stats').innerHTML=v&&v.tot?'<div class="prog"><div class="tot"><b>'+v.pct+'%</b><span>'+fmt1(v.done)+' van de '+v.tot+' onderdelen goed in '+esc(P.naam)+'<button class="meerknop" id="statsknop" aria-expanded="'+statsOpen+'">'+(statsOpen?'Minder':'Details')+'</button></span></div>'+bar(v.done,v.tot)+
   '<div class="soorten">'+v.rows.map(([n,a,b])=>'<div><small><span>'+n+'</span><b>'+fmt1(Math.min(a,b))+'/'+b+'</b></small>'+bar(Math.min(a,b),b)+'</div>').join('')+'</div>'+
-  '<div class="extra">Beste quizscore '+st.best+'/10'+(Object.keys(st.wrong).length?' · '+Object.keys(st.wrong).length+' quizvragen om te herhalen':'')+((st.toetsen||[]).length?' · '+st.toetsen.length+' oefentoets(en) gemaakt':'')+'</div></div>':'';
+  '<div class="extra">'+(st.best?'Beste quizscore '+st.best+'/10':'Nog geen quizronde gedaan')+(Object.keys(st.wrong).length?' · '+Object.keys(st.wrong).length+' quizvragen om te herhalen':'')+((st.toetsen||[]).length?' · '+st.toetsen.length+' oefentoets(en) gemaakt':'')+'</div></div>':'';
  for(const el of document.querySelectorAll('#perioden [data-pct]')){const x=el.dataset.pct;let s=x===pid?st:null;if(!s)try{s=JSON.parse(localStorage.getItem(keyOf(x)))}catch(e){}const w=voortgang(x,s);el.textContent=w&&w.tot?w.pct+'%':''}
  $('bars').innerHTML=Object.entries(T).map(([k,v])=>{const all=CARDS.filter(c=>c[0]===k);const n=all.filter(c=>st.known[CARDS.indexOf(c)]).length;return all.length?'<div><small><span>'+esc(v)+'</span><span>'+n+'/'+all.length+'</span></small><i><s style="width:'+(n/all.length*100)+'%"></s></i></div>':''}).join('');
  $('foutinfo').textContent=Object.keys(st.wrong).length?Object.keys(st.wrong).length+' vragen staan klaar om opnieuw te oefenen.':'Nog geen fouten opgeslagen. Mooi zo!';
@@ -1841,7 +1865,7 @@ function drawQ(){
   $('again').onclick=()=>startQuiz(false);return;
  }
  const {i,ord}=qs[qi],q=Q[i];answered=false;qShown=Date.now();
- $('qbox').innerHTML='<small style="color:var(--soft)">Vraag '+(qi+1)+' van '+qs.length+' · '+esc(T[q.t])+kern(IDS.q[qs[qi].i])+'</small><div class="meter"><s style="width:'+(qi/qs.length*100)+'%"></s></div><h2>'+qh(q.q)+'</h2>'+(q.c?'<pre><code>'+hlAuto(q.c)+'</code></pre>':'')+ord.map(o=>'<button class="opt" data-o="'+o+'">'+qt(q.o[o])+'</button>').join('')+'<div id="fb"></div>';
+ $('qbox').innerHTML='<small style="color:var(--soft)">Vraag '+(qi+1)+' van '+qs.length+' · '+esc(T[q.t])+kern(IDS.q[qs[qi].i])+'</small><div class="meter"><s style="width:'+(qi/qs.length*100)+'%"></s></div><h2>'+qh(q.q)+'</h2>'+(q.c?'<pre><code>'+hlAuto(q.c)+'</code></pre>':'')+ord.map(o=>'<button class="opt" data-o="'+o+'">'+qt(q.o[o])+'</button>').join('')+'<div id="fb"></div>'+(qi===0?'<small class="kbd-hint" style="color:var(--soft)">Tip: kies met de toetsen 1 t/m 4 en ga verder met Enter.</small>':'');
 }
 $('qbox').addEventListener('click',e=>{
  const b=e.target.closest('.opt');
@@ -2276,7 +2300,7 @@ function tick(){
  if(!ex||ex.done||!ex.eind){clearInterval(extimer);return}
  const left=ex.eind-Date.now();
  if(left<=0){clearInterval(extimer);inleveren();return}
- const el=$('xtimer');if(el){el.textContent=Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');el.classList.toggle('laag',left<120000)}
+ miniTimer();const el=$('xtimer');if(el){el.textContent=Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');el.classList.toggle('laag',left<120000)}
 }
 const xAnswered=x=>x.s==='mc'?x.ans!=null:x.s==='py'?(x.ans||'').trim()&&x.ans!==(x.o.start||''):!!(x.ans||'').trim();
 function drawXQ(){
@@ -2286,7 +2310,7 @@ function drawXQ(){
  else if(x.s==='kv')h+='<textarea class="ans" id="xans" aria-label="Jouw antwoord" placeholder="Typ je antwoord in je eigen woorden…"></textarea>';
  else h+=(x.s==='sql'?'<details style="margin-bottom:6px"><summary>Toon de database</summary>'+schemaHtml()+'</details>':'')+(x.s==='py'&&it.tests&&it.tests.some(t=>t.in.length)?'<p class="lead" style="font-size:15px">Wordt getest met invoer: '+it.tests.filter(t=>t.in.length).map(t=>'<code>'+esc(t.in.join(', '))+'</code>').join(' en ')+'.</p>':'')+'<textarea id="xans" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Jouw code"></textarea>';
  h+='<div class="row" style="margin-top:18px;justify-content:space-between"><button class="b alt" id="xprev"'+(ex.i?'':' disabled')+'>Vorige</button>'+(ex.i<N-1?'<button class="b" id="xnext">Volgende</button>':'<button class="b mag" id="xklaar">Inleveren</button>')+'</div><div id="xconfirm"></div>';
- $('xbox').innerHTML=h;saveEx();
+ $('xbox').innerHTML=h;saveEx();miniTimer();
  if($('xans'))$('xans').value=x.ans||'';
  $('xside').innerHTML='<h3>'+esc(ex.naam)+'</h3><p style="font-size:15px">'+ex.items.filter(xAnswered).length+' van '+N+' beantwoord.</p><div class="nums">'+ex.items.map((y,j)=>'<button data-j="'+j+'" class="'+(j===ex.i?'on ':'')+(xAnswered(y)?'done':'')+'" aria-label="Vraag '+(j+1)+'">'+(j+1)+'</button>').join('')+'</div><button class="b mag" id="xklaar2" style="margin-top:16px">Inleveren</button><div id="xconfirm2"></div>';
  tick();
@@ -2507,6 +2531,9 @@ function enhance(ta){
  const upd=()=>{pre.innerHTML=hlCode(ta.value,lang);ta.style.height='auto';ta.style.height=Math.max(240,ta.scrollHeight+4)+'px';pre.scrollTop=ta.scrollTop};
  ta.addEventListener('input',upd);ta.addEventListener('scroll',()=>{pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft});
  ta._upd=upd;
+ if(matchMedia('(pointer:coarse)').matches){const k=document.createElement('div');k.className='codekeys';k.innerHTML=[['tab','Tab ⇥'],['untab','⇤'],['()','( )'],['[]','[ ]'],[':',':'],['""','" "'],['=','='],['_','_']].map(([v,l])=>'<button type="button" data-k=\''+v+'\' aria-label="'+(v==='tab'?'Inspringen':v==='untab'?'Inspringen weghalen':'Typ '+v)+'">'+esc(l)+'</button>').join('');w.after(k);
+  k.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+  k.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.k,s0=ta.selectionStart,e0=ta.selectionEnd;if(v==='tab'||v==='untab'){indent(ta,v==='untab')}else if(v.length===2)zet(ta,s0,e0,v[0]+ta.value.slice(s0,e0)+v[1],s0+1+(e0-s0));else zet(ta,s0,e0,v,s0+1);ta.focus({preventScroll:true})})}
  upd();
 }
 addEventListener('resize',()=>document.querySelectorAll('.codewrap textarea').forEach(t=>t._upd&&t._upd()));
@@ -2594,14 +2621,33 @@ const VIEWS=['kaarten','quiz','typen','open','mix','toets','gesprek','samenvatti
 function route(){
  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
- for(const a of $('nav').children){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ for(const a of [...$('nav').children,...$('minibar').querySelectorAll('a')]){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ miniTimer();if(typeof miniScroll==='function')miniScroll();
  if(view==='quiz'&&!qs.length&&Q.length)startQuiz(false);
  if(view==='mix'&&!mq.length)startMix();
  if(view==='toets')drawX();
  if(view==='gesprek')drawG();
- $('chips').classList.toggle('hide',view==='toets');
+ $('chips').classList.toggle('hide',view==='toets');$('chipsknop').classList.toggle('hide',view==='toets');
  vinfo($('vbar').classList.contains('vbar-on'));
 }
+// compacte kop, snelmenu, sneltoetsen
+function miniTimer(){const m=$('minitimer');if(!m)return;if(view==='toets'&&ex&&!ex.done){const left=ex.eind?ex.eind-Date.now():null;m.textContent='Vraag '+(ex.i+1)+'/'+ex.items.length+(left!=null?' · '+Math.max(0,Math.floor(left/60000))+':'+String(Math.max(0,Math.floor(left/1000)%60)).padStart(2,'0'):'');m.classList.toggle('laag',left!=null&&left<120000)}else{m.textContent='';m.classList.remove('laag')}}
+function miniNav(){$('minibar').querySelector('nav').innerHTML=$('nav').innerHTML;for(const a of $('minibar').querySelectorAll('a'))a.removeAttribute('id')}
+miniNav();
+function miniScroll(){const c=$('minibar').querySelector('a[aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-60}
+new IntersectionObserver(es=>{for(const e of es){$('minibar').hidden=e.isIntersecting||e.boundingClientRect.top>0;miniScroll()}}).observe($('nav'));
+$('minibar').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>{const m=document.querySelector('main');if(m.getBoundingClientRect().top<0)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-56})},0)});
+try{if(localStorage.getItem('ictjou-intro'))$('sub').hidden=true;else localStorage.setItem('ictjou-intro','1')}catch(e){}
+$('stats').addEventListener('click',e=>{if(e.target.id!=='statsknop')return;statsOpen=!statsOpen;try{localStorage.setItem('ictjou-stats-open',statsOpen?'1':'0')}catch(x){}stats()});
+$('chipsknop').onclick=()=>{$('chips').classList.toggle('dicht');chips()};
+document.addEventListener('click',e=>{const d=document.querySelector('.instel[open]');if(d&&!d.contains(e.target))d.open=false});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
+ const box=view==='quiz'?$('qbox'):view==='mix'?$('mbox'):null;if(!box)return;
+ const n='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
+ if(n>=0&&e.key.length===1){const o=box.querySelectorAll('.opt')[n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
+ if(e.key==='Enter'&&!e.target.closest('button,a')){const nx=view==='quiz'?$('volg'):$('mnext');if(nx&&!nx.hidden){e.preventDefault();nx.click()}}
+});
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
 }
