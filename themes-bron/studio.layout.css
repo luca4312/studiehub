@@ -1,0 +1,120 @@
+/* Studio: pro-app layout. Wide screens get a fixed left sidebar (brand, periods, nav, progress, settings); smaller screens keep a compact top bar. */
+:root[data-skin=studio]{--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;--radius:8px;--studio-side:292px}
+
+/* ---------- shared look (all widths) ---------- */
+:root[data-skin=studio] body{font-size:16px;line-height:1.55;letter-spacing:-.003em}
+:root[data-skin=studio] header.band{border-bottom:1px solid var(--line);padding-bottom:16px}
+:root[data-skin=studio] h1{font-size:clamp(24px,3.2vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0 0 4px}
+:root[data-skin=studio] h1::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.4em;border-radius:4px;background:var(--mag);vertical-align:.02em}
+:root[data-skin=studio] h2{font-size:22px;font-weight:700;letter-spacing:-.015em}
+:root[data-skin=studio] h3{font-size:16px;font-weight:700;letter-spacing:-.005em}
+:root[data-skin=studio] .lead{font-size:15px}
+:root[data-skin=studio] .skin select,:root[data-skin=studio] .exsel{min-height:44px;border-radius:var(--radius);border-width:1px}
+
+/* nav: segmented app tabs */
+:root[data-skin=studio] nav#nav{gap:4px;margin-top:16px;padding:4px;border-radius:calc(var(--radius) + 4px);background:color-mix(in srgb,var(--ink) 6%,transparent);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+:root[data-skin=studio] nav#nav a{flex:0 0 auto;display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:var(--radius);font-weight:600;font-size:15px;color:var(--soft)}
+:root[data-skin=studio] nav#nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--card) 60%,transparent)}
+:root[data-skin=studio] nav#nav a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 18%,transparent),inset 0 -2px 0 var(--mag)}
+:root[data-skin=studio] nav#nav a:focus-visible{outline-offset:-3px}
+
+/* period switch: segmented control */
+:root[data-skin=studio] #perioden{gap:4px;padding:4px;border-radius:calc(var(--radius) + 4px);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root[data-skin=studio] #perioden .b{min-height:44px;border-radius:var(--radius);font-size:15px}
+:root[data-skin=studio] #perioden .b.alt{border-color:transparent;color:var(--soft)}
+:root[data-skin=studio] #perioden .b[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 18%,transparent);border:0}
+
+/* progress panel */
+:root[data-skin=studio] .prog .tot b{font-size:26px;font-variant-numeric:tabular-nums;color:var(--ink)}
+:root[data-skin=studio] .prog .bar{height:6px}
+:root[data-skin=studio] .prog .bar s{background:var(--mag)}
+:root[data-skin=studio] .prog .soorten .bar{height:4px}
+:root[data-skin=studio] .prog .soorten .bar s{background:var(--brown)}
+:root[data-skin=studio] .prog .soorten div small b{font-variant-numeric:tabular-nums}
+
+/* buttons, chips */
+:root[data-skin=studio] .seg .b[aria-pressed=false]{background:transparent;color:var(--soft);border:1px solid var(--line)}
+:root[data-skin=studio] .seg .b[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--mag)}
+:root[data-skin=studio] button.b{border-radius:var(--radius);font-size:15px;padding:10px 18px}
+:root[data-skin=studio] button.b.alt{border-width:1px}
+:root[data-skin=studio] .chips button{border-width:1px;border-radius:var(--radius);min-height:44px;font-size:14px}
+:root[data-skin=studio] .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--mag) 14%,var(--card));color:var(--ink);border-color:var(--mag)}
+
+/* panels: flat app surfaces with hairline borders */
+:root[data-skin=studio] .side,:root[data-skin=studio] .qbox,:root[data-skin=studio] .sumtopic,:root[data-skin=studio] .topic{border-width:1px;border-radius:calc(var(--radius) + 4px);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent),0 6px 20px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
+:root[data-skin=studio] .side{background:color-mix(in srgb,var(--card) 70%,var(--land))}
+:root[data-skin=studio] .side h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-bottom:10px}
+:root[data-skin=studio] .grid{gap:24px}
+
+/* flashcard: app card with an accent top edge */
+:root[data-skin=studio] .fc{border-width:1px;border-radius:calc(var(--radius) + 6px);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent),0 14px 32px -18px color-mix(in srgb,var(--ink) 35%,transparent);border-top:4px solid var(--mag)}
+:root[data-skin=studio] .fc .tag{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+:root[data-skin=studio] .fc .q{font-weight:650;letter-spacing:-.01em}
+:root[data-skin=studio] .fc .a{border-top:1px solid var(--line)}
+
+/* quiz options: list rows with an inset status edge */
+:root[data-skin=studio] .opt{border-width:1px;border-radius:var(--radius);padding:12px 16px;margin:6px 0}
+:root[data-skin=studio] .opt:hover{border-color:color-mix(in srgb,var(--mag) 55%,var(--line))}
+:root[data-skin=studio] .opt.good{box-shadow:inset 3px 0 0 var(--ok)}
+:root[data-skin=studio] .opt.wrong{box-shadow:inset 3px 0 0 var(--bad)}
+:root[data-skin=studio] .opt.kies{box-shadow:inset 3px 0 0 var(--mag)}
+:root[data-skin=studio] .uitleg{border-radius:0 var(--radius) var(--radius) 0;border-left-width:3px}
+:root[data-skin=studio] .nums button{border-width:1px;border-radius:var(--radius)}
+:root[data-skin=studio] .xrev{border-width:1px;border-left-width:4px;border-radius:var(--radius)}
+
+/* code editor: wrapper and both layers get the same radius, nothing else changes */
+:root[data-skin=studio] .codewrap,:root[data-skin=studio] .codewrap textarea#ed,:root[data-skin=studio] .codewrap textarea.code,:root[data-skin=studio] .codewrap pre.hl{border-radius:var(--radius)}
+:root[data-skin=studio] pre{border-radius:var(--radius)}
+
+/* summary */
+:root[data-skin=studio] .sumnav{gap:2px}
+:root[data-skin=studio] .sumnav button{border:1px solid transparent;border-radius:var(--radius);background:transparent;min-height:44px}
+:root[data-skin=studio] .sumnav button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);border-color:transparent}
+:root[data-skin=studio] .sumnav button[aria-current=true]{background:var(--card);border-color:var(--line);box-shadow:inset 3px 0 0 var(--mag)}
+:root[data-skin=studio] .sumtopic .nv,:root[data-skin=studio] .topic .nv{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em}
+:root[data-skin=studio] .punt{border-width:1px;border-radius:var(--radius);margin:6px 0}
+:root[data-skin=studio] summary.pkop:hover{border-radius:var(--radius)}
+:root[data-skin=studio] summary.pkop::before{border-radius:5px}
+
+:root[data-skin=studio] footer.band{border-top:1px solid var(--line);padding-block:24px}
+:root[data-skin=studio] footer .wrap{max-width:75ch;margin-left:0}
+
+/* ---------- wide screens: fixed left sidebar ---------- */
+@media (min-width:1100px){
+ :root[data-skin=studio]{scroll-padding-top:24px}
+ :root[data-skin=studio] header.band{position:fixed;top:0;bottom:0;left:0;z-index:20;width:var(--studio-side);padding:22px 20px;overflow-y:auto;overscroll-behavior:contain;border-bottom:0;border-right:1px solid var(--line);scrollbar-width:thin}
+ :root[data-skin=studio] body>main,:root[data-skin=studio] body>footer{margin-left:var(--studio-side)}
+ :root[data-skin=studio] main.band{padding-top:32px}
+
+ /* re-order the sidebar: brand, periods, nav, progress, settings at the bottom */
+ :root[data-skin=studio] header.band .wrap{display:flex;flex-direction:column;min-height:100%;max-width:none}
+ :root[data-skin=studio] header.band .wrap>.row:first-child{display:contents}
+ :root[data-skin=studio] header.band h1{order:1;font-size:21px}
+ :root[data-skin=studio] header.band .lead{order:2;font-size:14px;line-height:1.45;margin:0 0 16px}
+ :root[data-skin=studio] #perioden{order:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+ :root[data-skin=studio] #perioden .b{padding:8px 10px}
+ :root[data-skin=studio] nav#nav{order:4;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:2px;margin:16px 0 0;padding:0;background:none;border-radius:0}
+ :root[data-skin=studio] nav#nav::before{content:"Oefenen";display:block;padding:0 12px 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--soft)}
+ :root[data-skin=studio] nav#nav a{width:100%;padding:8px 12px;color:var(--ink);font-weight:500}
+ :root[data-skin=studio] nav#nav a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+ :root[data-skin=studio] nav#nav a[aria-current]{background:color-mix(in srgb,var(--mag) 14%,var(--card));font-weight:700;box-shadow:inset 3px 0 0 var(--mag)}
+ :root[data-skin=studio] #stats{order:5;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+ :root[data-skin=studio] #stats:empty{display:none}
+ :root[data-skin=studio] .prog{margin-top:0}
+ :root[data-skin=studio] .prog .soorten{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+ :root[data-skin=studio] header.band .wrap>.row:first-child>.row:not(#perioden){order:9;margin-top:auto;padding-top:18px;flex-direction:column;align-items:stretch;gap:8px}
+ :root[data-skin=studio] header.band .skin{justify-content:space-between}
+ :root[data-skin=studio] header.band .skin select{flex:0 1 170px}
+}
+
+/* ---------- smaller screens: compact top bar ---------- */
+@media (max-width:1099.98px){
+ :root[data-skin=studio] header.band{padding-top:16px}
+ :root[data-skin=studio] header.band .wrap>.row:first-child{margin-bottom:10px!important}
+}
+@media (max-width:600px){
+ :root[data-skin=studio] header.band .skin{flex:1 1 140px}
+ :root[data-skin=studio] header.band .skin select{flex:1 1 auto}
+ :root[data-skin=studio] nav#nav{flex-wrap:wrap;overflow-x:visible}
+ :root[data-skin=studio] nav#nav a{flex:1 1 auto;justify-content:center;padding:8px 12px}
+}

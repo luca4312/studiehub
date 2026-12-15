@@ -1,0 +1,148 @@
+/* Notitieboek: a paper study notebook. Ruled cards with a margin line, index-tab nav, index-card flashcard. */
+:root[data-skin=notitieboek]{
+ --font:"Seravek","Gill Sans Nova","Segoe UI",Ubuntu,Calibri,"Source Sans Pro","DejaVu Sans",system-ui,sans-serif;
+ --head:Georgia,Charter,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+ --radius:4px;
+ --nb-m:34px;
+ --nb-rule:30px;
+ --nb-ink-line:color-mix(in srgb,var(--line) 38%,transparent);
+ --nb-margin:color-mix(in srgb,var(--brown) 55%,transparent);
+ --nb-paper:
+  linear-gradient(to right,transparent var(--nb-m),var(--nb-margin) var(--nb-m) calc(var(--nb-m) + 1.5px),transparent calc(var(--nb-m) + 1.5px)),
+  repeating-linear-gradient(to bottom,transparent 0 calc(var(--nb-rule) - 1px),var(--nb-ink-line) calc(var(--nb-rule) - 1px) var(--nb-rule));
+ --nb-shadow:0 1px 0 var(--line),0 10px 18px -14px color-mix(in srgb,var(--ink) 45%,transparent);
+}
+@media (max-width:600px){:root[data-skin=notitieboek]{--nb-m:14px}}
+
+/* ---------- type ---------- */
+:root[data-skin=notitieboek] body{font-size:16.5px;line-height:1.6}
+:root[data-skin=notitieboek] h1,
+:root[data-skin=notitieboek] h2,
+:root[data-skin=notitieboek] h3,
+:root[data-skin=notitieboek] .fc .q,
+:root[data-skin=notitieboek] .big{font-family:var(--head);letter-spacing:0}
+:root[data-skin=notitieboek] h1{font-weight:700;width:fit-content;max-width:100%;padding:0 6px;margin-left:-6px;
+ background:linear-gradient(to bottom,transparent 58%,color-mix(in srgb,var(--mag) 24%,transparent) 58% 90%,transparent 90%)}
+:root[data-skin=notitieboek] h2{font-weight:700}
+:root[data-skin=notitieboek] h3{font-weight:700;font-size:19px}
+:root[data-skin=notitieboek] .lead{font-style:italic;font-family:var(--head)}
+:root[data-skin=notitieboek] aside .lead{font-style:normal;font-family:var(--font)}
+:root[data-skin=notitieboek] p{max-width:72ch}
+
+/* ---------- header: notebook cover with index tabs ---------- */
+:root[data-skin=notitieboek] header.band{border-bottom:2px solid var(--line)}
+:root[data-skin=notitieboek] .prog .bar{border-radius:2px;height:8px}
+:root[data-skin=notitieboek] .prog .bar s{border-radius:2px}
+:root[data-skin=notitieboek] .prog .tot b{font-family:var(--head)}
+:root[data-skin=notitieboek] #perioden .b{border-radius:3px}
+
+:root[data-skin=notitieboek] nav#nav{gap:4px;margin-top:26px;align-items:flex-end;margin-bottom:-2px}
+:root[data-skin=notitieboek] nav#nav a{position:relative;display:inline-flex;align-items:center;
+ padding:11px 16px 10px;border-radius:6px 6px 0 0;font-weight:600;
+ background:color-mix(in srgb,var(--card) 70%,var(--sea));
+ border:1px solid var(--line);border-bottom:2px solid var(--line);
+ box-shadow:inset 0 4px 0 color-mix(in srgb,var(--brown) 55%,var(--card))}
+:root[data-skin=notitieboek] nav#nav a:hover{transform:translateY(-2px)}
+:root[data-skin=notitieboek] nav#nav a[aria-current]{background:var(--land);border-bottom-color:var(--land);
+ box-shadow:inset 0 4px 0 var(--mag);transform:translateY(-3px);padding-bottom:13px;margin-bottom:-3px;z-index:1}
+@media (max-width:600px){
+ :root[data-skin=notitieboek] nav#nav a{padding:11px 12px 10px;font-size:15px}
+}
+@media (prefers-reduced-motion:no-preference){:root[data-skin=notitieboek] nav#nav a{transition:transform .15s}}
+
+/* ---------- ruled paper cards ---------- */
+:root[data-skin=notitieboek] .side,
+:root[data-skin=notitieboek] .qbox,
+:root[data-skin=notitieboek] .sumtopic,
+:root[data-skin=notitieboek] .topic,
+:root[data-skin=notitieboek] #leeg{
+ background-color:var(--card);background-image:var(--nb-paper);background-position:0 14px;
+ border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--nb-shadow);
+ padding:22px 22px 22px calc(var(--nb-m) + 18px)}
+:root[data-skin=notitieboek] .sumtopic{padding:26px clamp(18px,3vw,32px) 28px calc(var(--nb-m) + 20px)}
+@media (max-width:600px){
+ :root[data-skin=notitieboek] .side,
+ :root[data-skin=notitieboek] .qbox,
+ :root[data-skin=notitieboek] .sumtopic,
+ :root[data-skin=notitieboek] .topic,
+ :root[data-skin=notitieboek] #leeg{padding:18px 14px 18px calc(var(--nb-m) + 14px)}
+ :root[data-skin=notitieboek] .pkop{padding-left:36px}
+ :root[data-skin=notitieboek] summary.pkop::before{left:6px}
+ :root[data-skin=notitieboek] div.pkop::before{left:13px}
+ :root[data-skin=notitieboek] .pbody{padding:4px 6px 14px 10px}
+}
+/* side sheet: a small strip of tape at the top */
+:root[data-skin=notitieboek] .side{position:relative}
+:root[data-skin=notitieboek] .side::before{content:"";position:absolute;top:-9px;left:50%;width:84px;height:18px;margin-left:-42px;
+ background:color-mix(in srgb,var(--brown) 22%,transparent);border:1px solid color-mix(in srgb,var(--brown) 25%,transparent);
+ transform:rotate(-1.5deg);pointer-events:none}
+
+/* ---------- flashcard: an index card ---------- */
+:root[data-skin=notitieboek] .fc{position:relative;border:1px solid var(--line);border-radius:3px;padding:20px 28px 24px;
+ background-color:var(--card);
+ background-image:
+  linear-gradient(to bottom,transparent 58px,color-mix(in srgb,var(--mag) 60%,transparent) 58px 60px,transparent 60px),
+  linear-gradient(var(--card),var(--card)),
+  linear-gradient(to bottom,transparent calc(var(--nb-rule) - 1px),color-mix(in srgb,var(--line) 75%,transparent) calc(var(--nb-rule) - 1px));
+ background-size:100% 100%,100% 60px,100% var(--nb-rule);
+ background-repeat:no-repeat,no-repeat,repeat;
+ box-shadow:7px 7px 0 -1px var(--card),7px 7px 0 0 var(--line),0 14px 22px -16px color-mix(in srgb,var(--ink) 50%,transparent)}
+:root[data-skin=notitieboek] .fc .tag{letter-spacing:.04em;text-transform:uppercase;font-size:13px;line-height:20px}
+:root[data-skin=notitieboek] .fc .q{font-weight:700;margin:30px 0 16px}
+:root[data-skin=notitieboek] .fc .a{border-top:0;padding-top:4px;font-size:17px;line-height:var(--nb-rule)}
+:root[data-skin=notitieboek] .fc .hint{font-style:italic}
+:root[data-skin=notitieboek] .fc:focus-visible{outline:3px solid var(--mag);outline-offset:4px}
+
+/* ---------- buttons and chips ---------- */
+:root[data-skin=notitieboek] button.b{border-radius:4px;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+:root[data-skin=notitieboek] button.b:active{transform:translateY(1px);box-shadow:none}
+:root[data-skin=notitieboek] button.b.alt{border:1.5px dashed color-mix(in srgb,var(--soft) 60%,var(--line));box-shadow:none;background:var(--card)}
+:root[data-skin=notitieboek] .chips button{border-radius:3px}
+:root[data-skin=notitieboek] .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--mag) 20%,var(--card));color:var(--ink);border-color:var(--mag)}
+:root[data-skin=notitieboek] .nums button{border-radius:4px}
+:root[data-skin=notitieboek] .seg button.b[aria-pressed=false]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* ---------- quiz options: checklist rows ---------- */
+:root[data-skin=notitieboek] .opt{position:relative;border-radius:3px;border:1px solid var(--line);padding:12px 16px 12px 48px;
+ background:var(--card);line-height:1.45}
+:root[data-skin=notitieboek] .opt::before{content:"";position:absolute;left:16px;top:50%;width:18px;height:18px;margin-top:-9px;
+ box-sizing:border-box;border:1.5px solid var(--soft);border-radius:2px;background:var(--card);font:700 13px/15px var(--font);text-align:center}
+:root[data-skin=notitieboek] .opt:hover{border-color:var(--soft)}
+:root[data-skin=notitieboek] .opt.good::before{content:"✓";background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+:root[data-skin=notitieboek] .opt.wrong::before{content:"✗";background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
+:root[data-skin=notitieboek] .opt.kies{box-shadow:none}
+:root[data-skin=notitieboek] .opt.kies::before{background:var(--mag);border-color:var(--mag)}
+
+/* ---------- notes ---------- */
+:root[data-skin=notitieboek] .uitleg{border-left:0;border-radius:2px;padding:14px 16px;background:var(--note-bg);
+ box-shadow:inset 4px 0 0 var(--brown),0 6px 12px -10px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root[data-skin=notitieboek] .uitleg.ok{box-shadow:inset 4px 0 0 var(--ok),0 6px 12px -10px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root[data-skin=notitieboek] .uitleg.no{box-shadow:inset 4px 0 0 var(--bad),0 6px 12px -10px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root[data-skin=notitieboek] .xrev{border-radius:3px;border-width:1px;border-left-width:5px;background:var(--card)}
+:root[data-skin=notitieboek] .test,
+:root[data-skin=notitieboek] textarea.ans{border-radius:3px}
+:root[data-skin=notitieboek] .meter{border-radius:2px}
+:root[data-skin=notitieboek] .codewrap,
+:root[data-skin=notitieboek] pre{border-radius:3px}
+
+/* ---------- summary: side index + notebook entries ---------- */
+:root[data-skin=notitieboek] .sumnav{gap:3px}
+:root[data-skin=notitieboek] .sumnav button{border-radius:0 4px 4px 0;border:1px solid var(--line);border-left:5px solid color-mix(in srgb,var(--brown) 45%,var(--line));
+ background:var(--card);min-height:44px}
+:root[data-skin=notitieboek] .sumnav button[aria-current=true]{border-left-color:var(--mag);box-shadow:none;
+ background:color-mix(in srgb,var(--mag) 9%,var(--card));font-weight:600}
+:root[data-skin=notitieboek] .sumnav button:hover{border-color:var(--line);border-left-color:var(--mag)}
+:root[data-skin=notitieboek] .sumtopic h2{font-size:clamp(26px,3vw,32px)}
+:root[data-skin=notitieboek] .sumtopic .nv,
+:root[data-skin=notitieboek] .topic .nv{font-style:italic;font-family:var(--head);font-weight:400;font-size:15px}
+:root[data-skin=notitieboek] .punt{border:0;border-bottom:1px dashed var(--line);border-radius:0;margin:0;background:transparent}
+:root[data-skin=notitieboek] summary.pkop:hover{border-radius:2px;background:color-mix(in srgb,var(--mag) 7%,transparent)}
+:root[data-skin=notitieboek] summary.pkop::before{border-radius:50%;background:transparent;color:var(--mag);border:1.5px solid var(--mag);line-height:17px}
+:root[data-skin=notitieboek] .pbody{background:color-mix(in srgb,var(--card) 85%,transparent);border-radius:2px}
+:root[data-skin=notitieboek] .uitbreiding{border-radius:0 3px 3px 0}
+:root[data-skin=notitieboek] .topic li.meer summary::before{border-radius:50%}
+
+:root[data-skin=notitieboek] td,
+:root[data-skin=notitieboek] th{border-bottom:1px dashed var(--line)}
+:root[data-skin=notitieboek] .xtimer{border-radius:3px}
+:root[data-skin=notitieboek] footer{font-style:italic;font-family:var(--head);border-top:1px dashed var(--line)}

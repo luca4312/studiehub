@@ -1,0 +1,109 @@
+/* nacht ("Teal") - sleek modern app: pill segmented nav, soft-elevated 16px cards, pill chips/buttons */
+:root[data-skin=nacht]{--font:Overpass,system-ui,sans-serif;--mono:"Overpass Mono",ui-monospace,monospace;--radius:16px;
+ --nx-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent),0 8px 24px -8px color-mix(in srgb,var(--mag) 22%,transparent);
+ --nx-shadow-hi:0 2px 4px color-mix(in srgb,var(--ink) 8%,transparent),0 14px 34px -10px color-mix(in srgb,var(--mag) 34%,transparent)}
+:root[data-skin=nacht] body{letter-spacing:.005em}
+
+/* Header: calm app bar with a soft glow, nav sits inside it as a segmented control */
+:root[data-skin=nacht] header.band{padding-bottom:clamp(20px,3vw,32px);border-bottom:1px solid var(--line);
+ background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--mag) 14%,transparent),transparent 60%),var(--sea)}
+:root[data-skin=nacht] h1{font-weight:800;letter-spacing:-.03em;font-size:clamp(30px,4.4vw,46px)}
+:root[data-skin=nacht] h2{letter-spacing:-.02em;font-weight:800}
+:root[data-skin=nacht] h3{letter-spacing:-.01em;font-weight:700}
+:root[data-skin=nacht] .lead{max-width:62ch}
+
+/* Period switch + theme selects as pills */
+:root[data-skin=nacht] #perioden{gap:6px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line)}
+:root[data-skin=nacht] #perioden .b{border-radius:999px;min-height:44px;padding:8px 16px;border:0;font-weight:600}
+:root[data-skin=nacht] #perioden .b.alt{background:transparent;color:var(--soft)}
+:root[data-skin=nacht] #perioden .b.alt:hover{color:var(--ink);background:color-mix(in srgb,var(--mag) 8%,transparent)}
+:root[data-skin=nacht] #perioden .b:not(.alt){background:var(--mag);color:var(--on-mag);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--mag) 55%,transparent)}
+:root[data-skin=nacht] .skin select,:root[data-skin=nacht] .exsel{border-radius:999px;padding:8px 14px;min-height:44px;border-width:1px;background:var(--card)}
+
+/* Progress: a soft card with a glowing bar */
+:root[data-skin=nacht] .prog{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:var(--nx-shadow)}
+:root[data-skin=nacht] .prog .tot b{color:var(--mag);font-weight:800;letter-spacing:-.02em}
+:root[data-skin=nacht] .prog .bar s{background:linear-gradient(90deg,var(--mag),color-mix(in srgb,var(--mag) 60%,var(--brown)));box-shadow:0 0 10px color-mix(in srgb,var(--mag) 45%,transparent)}
+:root[data-skin=nacht] .stats b{color:var(--mag)}
+
+/* Nav: pill segmented control */
+:root[data-skin=nacht] nav#nav{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;margin-top:22px;max-width:100%;
+ border-radius:26px;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1px solid var(--line);
+ box-shadow:inset 0 1px 2px color-mix(in srgb,var(--ink) 8%,transparent)}
+:root[data-skin=nacht] nav#nav a{border-radius:999px;padding:11px 18px;min-height:44px;display:inline-flex;align-items:center;color:var(--soft);font-weight:600;transition:background .2s,color .2s}
+:root[data-skin=nacht] nav#nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--mag) 8%,transparent)}
+:root[data-skin=nacht] nav#nav a[aria-current]{background:var(--mag);color:var(--on-mag);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--mag) 60%,transparent)}
+@media(max-width:600px){
+ :root[data-skin=nacht] nav#nav{display:flex;border-radius:22px}
+ :root[data-skin=nacht] nav#nav a{padding:10px 14px;flex:1 1 auto;justify-content:center;font-size:15px}
+}
+
+/* Chips: pills, active = tinted accent */
+:root[data-skin=nacht] .chips button{border-radius:999px;min-height:44px;padding:8px 16px;border-width:1px;font-weight:500}
+:root[data-skin=nacht] .chips button:hover{border-color:color-mix(in srgb,var(--mag) 50%,var(--line))}
+:root[data-skin=nacht] .chips button[aria-pressed=true]{background:color-mix(in srgb,var(--mag) 14%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--mag) 70%,var(--line))}
+
+/* Buttons: pills with soft accent glow */
+:root[data-skin=nacht] button.b{border-radius:999px;padding:10px 22px;font-weight:700;letter-spacing:.01em}
+:root[data-skin=nacht] button.b.mag{box-shadow:0 6px 18px -6px color-mix(in srgb,var(--mag) 65%,transparent)}
+:root[data-skin=nacht] button.b.ok{box-shadow:0 6px 18px -6px color-mix(in srgb,var(--ok) 60%,transparent)}
+:root[data-skin=nacht] button.b.alt{border-width:1px;background:var(--card)}
+:root[data-skin=nacht] button.b.alt:hover{border-color:var(--mag)}
+:root[data-skin=nacht] .seg{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:4px;padding:4px;border-radius:24px;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1px solid var(--line)}
+:root[data-skin=nacht] .seg button.b[aria-pressed=false]{background:transparent;color:var(--soft)}
+:root[data-skin=nacht] .seg button.b[aria-pressed=true]{background:var(--mag);color:var(--on-mag)}
+
+/* Cards: 16px, hairline border, soft elevation */
+:root[data-skin=nacht] .side,:root[data-skin=nacht] .qbox,:root[data-skin=nacht] .topic,:root[data-skin=nacht] .sumtopic{border-radius:16px;border-width:1px;box-shadow:var(--nx-shadow)}
+:root[data-skin=nacht] .side{background:color-mix(in srgb,var(--card) 92%,var(--mag))}
+
+/* Flashcard: elevated app card with accent top glow */
+:root[data-skin=nacht] .fc{border-radius:16px;border-width:1px;box-shadow:var(--nx-shadow-hi);position:relative;overflow:hidden;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--mag) 7%,var(--card)),var(--card) 40%)}
+:root[data-skin=nacht] .fc::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--mag),color-mix(in srgb,var(--mag) 30%,var(--brown)))}
+:root[data-skin=nacht] .fc .tag{display:inline-block;align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:13px;background:color-mix(in srgb,var(--brown) 14%,var(--card));color:var(--brown)}
+:root[data-skin=nacht] .fc .q{font-weight:700;letter-spacing:-.01em}
+:root[data-skin=nacht] .fc .a{border-top:1px solid var(--line)}
+
+/* Quiz options: rounded tiles that lift on hover */
+:root[data-skin=nacht] .opt{border-radius:14px;border-width:1px;padding:13px 18px;transition:border-color .15s,box-shadow .15s,background .15s}
+:root[data-skin=nacht] .opt:hover{border-color:color-mix(in srgb,var(--mag) 55%,var(--line));box-shadow:var(--nx-shadow)}
+:root[data-skin=nacht] .opt.good{box-shadow:0 0 0 1px var(--ok)}
+:root[data-skin=nacht] .opt.wrong{box-shadow:0 0 0 1px var(--bad)}
+:root[data-skin=nacht] .opt.kies{box-shadow:0 0 0 1px var(--mag),0 6px 18px -8px color-mix(in srgb,var(--mag) 50%,transparent)}
+:root[data-skin=nacht] .uitleg{border-left:0;border-radius:14px;padding:14px 18px;box-shadow:inset 4px 0 0 var(--brown)}
+:root[data-skin=nacht] .uitleg.ok{box-shadow:inset 4px 0 0 var(--ok)}
+:root[data-skin=nacht] .uitleg.no{box-shadow:inset 4px 0 0 var(--bad)}
+:root[data-skin=nacht] .meter{border-radius:999px;height:8px}
+:root[data-skin=nacht] .meter s{border-radius:999px}
+:root[data-skin=nacht] .test,:root[data-skin=nacht] .xrev{border-radius:14px}
+:root[data-skin=nacht] .bars i{border-radius:999px;height:6px}
+:root[data-skin=nacht] .bars i s{border-radius:999px}
+
+/* Code editor: both layers get the same radius only (no metric changes) */
+:root[data-skin=nacht] pre{border-radius:12px}
+:root[data-skin=nacht] .codewrap{border-radius:14px;box-shadow:var(--nx-shadow)}
+:root[data-skin=nacht] .codewrap textarea#ed,:root[data-skin=nacht] .codewrap textarea.code,:root[data-skin=nacht] .codewrap pre.hl{border-radius:14px}
+:root[data-skin=nacht] textarea.ans{border-radius:14px;border-width:1.5px}
+
+/* Exam number grid: round chips */
+:root[data-skin=nacht] .nums button{border-radius:999px;border-width:1px}
+:root[data-skin=nacht] .xtimer{border-radius:999px;padding:6px 14px}
+:root[data-skin=nacht] .kw span{padding:3px 12px}
+
+/* Summary: sidebar as a pill list, topics as soft cards */
+:root[data-skin=nacht] .sumnav{gap:4px;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--ink) 5%,var(--card));border:1px solid var(--line)}
+:root[data-skin=nacht] .sumnav button{border:0;border-radius:12px;background:transparent;min-height:44px}
+:root[data-skin=nacht] .sumnav button:hover{background:color-mix(in srgb,var(--mag) 8%,transparent)}
+:root[data-skin=nacht] .sumnav button[aria-current=true]{background:var(--card);box-shadow:var(--nx-shadow),inset 3px 0 0 var(--mag)}
+:root[data-skin=nacht] .sumtopic .nv,:root[data-skin=nacht] .topic .nv{display:inline-block;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--brown) 12%,var(--card))}
+:root[data-skin=nacht] .punt{border-radius:14px;border-width:1px}
+:root[data-skin=nacht] .punt[open]{box-shadow:0 6px 20px -10px color-mix(in srgb,var(--mag) 40%,transparent)}
+:root[data-skin=nacht] summary.pkop{min-height:44px}
+:root[data-skin=nacht] summary.pkop:hover{border-radius:14px}
+:root[data-skin=nacht] summary.pkop::before{border-radius:999px}
+:root[data-skin=nacht] .topic li.meer summary::before{border-radius:999px}
+:root[data-skin=nacht] .uitbreiding{border-left:0;border-radius:12px;box-shadow:inset 3px 0 0 var(--brown)}
+:root[data-skin=nacht] .big{color:var(--mag);letter-spacing:-.03em}
+:root[data-skin=nacht] footer{font-size:14px}
+@media(max-width:600px){:root[data-skin=nacht] .prog .soorten{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}:root[data-skin=nacht] .prog{padding:14px 16px}}

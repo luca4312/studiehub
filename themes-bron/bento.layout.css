@@ -1,0 +1,108 @@
+/* Bento: friendly tile grid. Layout + typography only; colours come from bento.kleur.css */
+:root[data-skin=bento]{--radius:22px;--font:Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Overpass Mono",ui-monospace,Consolas,monospace;
+ --bt-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent),0 10px 28px -8px color-mix(in srgb,var(--ink) 16%,transparent);
+ --bt-edge:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+:root[data-skin=bento] html,:root[data-skin=bento]{scroll-padding-top:24px}
+:root[data-skin=bento] body{line-height:1.6}
+
+/* header: one big rounded tile, inset from the page edges */
+:root[data-skin=bento] header.band{background:transparent;padding-top:clamp(12px,2.4vw,28px);padding-bottom:0;padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
+:root[data-skin=bento] header.band>.wrap{background:var(--sea);border-radius:28px;padding:clamp(18px,3vw,36px);box-shadow:var(--bt-shadow);border:var(--bt-edge);max-width:1240px}
+:root[data-skin=bento] main.band,:root[data-skin=bento] footer.band{padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
+:root[data-skin=bento] main.band{padding-top:clamp(20px,3vw,32px)}
+:root[data-skin=bento] h1{font-weight:800;letter-spacing:-.03em;font-size:clamp(32px,5vw,52px);margin-bottom:8px}
+:root[data-skin=bento] h2{letter-spacing:-.02em;font-weight:800}
+:root[data-skin=bento] h3{font-weight:800;letter-spacing:-.01em}
+:root[data-skin=bento] .lead{font-size:17px}
+:root[data-skin=bento] .skin select,:root[data-skin=bento] .exsel{border-radius:12px;min-height:44px;padding:8px 12px}
+:root[data-skin=bento] #perioden .b{border-radius:14px;min-height:44px}
+
+/* progress: a mini bento grid inside the header tile */
+:root[data-skin=bento] .stats{margin-top:16px}
+:root[data-skin=bento] .prog{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:12px 14px;max-width:none;margin-top:0}
+:root[data-skin=bento] .prog::before{content:"";grid-column:1;grid-row:1/4;background:var(--card);border-radius:22px;box-shadow:var(--bt-shadow);z-index:-1}
+:root[data-skin=bento] .prog .tot{grid-column:1;grid-row:1;margin:18px 20px 0;flex-direction:column;align-items:flex-start;gap:6px}
+:root[data-skin=bento] .prog .tot b{font-size:clamp(40px,6vw,56px);font-weight:800;letter-spacing:-.03em;color:var(--brown)}
+:root[data-skin=bento] .prog .tot span{font-size:15px}
+:root[data-skin=bento] .prog>.bar{grid-column:1;grid-row:2;margin:0 20px;height:12px}
+:root[data-skin=bento] .prog .extra{grid-column:1;grid-row:3;margin:0 20px 18px;font-size:14px}
+:root[data-skin=bento] .prog .soorten{grid-column:1;grid-row:4;margin:0;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+:root[data-skin=bento] .prog .soorten>div{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--bt-shadow);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+:root[data-skin=bento] .prog .soorten div small{font-size:14px;margin:0;gap:8px}
+:root[data-skin=bento] .prog .soorten div small b{font-size:15px;font-weight:800}
+:root[data-skin=bento] .prog .soorten .bar{height:8px}
+@media(min-width:760px){
+ :root[data-skin=bento] .prog{grid-template-columns:minmax(240px,1fr) minmax(0,2fr)}
+ :root[data-skin=bento] .prog .soorten{grid-column:2;grid-row:1/4;align-content:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:759px){:root[data-skin=bento] .prog .soorten>div:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* nav: a row of rounded tiles */
+:root[data-skin=bento] nav#nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;margin-top:18px}
+@media(max-width:480px){:root[data-skin=bento] nav#nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root[data-skin=bento] nav#nav a{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;padding:12px 14px;min-height:48px;background:color-mix(in srgb,var(--card) 60%,transparent);border:var(--bt-edge);line-height:1.2}
+:root[data-skin=bento] nav#nav a:hover{background:var(--card)}
+:root[data-skin=bento] nav#nav a[aria-current]{background:var(--mag);color:var(--on-mag);border-color:var(--mag);box-shadow:var(--bt-shadow)}
+
+/* tiles */
+:root[data-skin=bento] .side,:root[data-skin=bento] .qbox,:root[data-skin=bento] .fc,:root[data-skin=bento] .topic,:root[data-skin=bento] .sumtopic{border-radius:24px;border:var(--bt-edge);box-shadow:var(--bt-shadow);background:var(--card)}
+:root[data-skin=bento] .side{padding:24px}
+:root[data-skin=bento] .qbox{padding:clamp(20px,3vw,30px)}
+:root[data-skin=bento] .grid{gap:20px}
+:root[data-skin=bento] .topics{gap:20px}
+:root[data-skin=bento] .topic{padding:24px}
+:root[data-skin=bento] .fc{min-height:360px;padding:clamp(22px,3vw,34px)}
+:root[data-skin=bento] .fc .tag{display:inline-block;align-self:flex-start;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--brown) 14%,var(--card));font-size:14px}
+:root[data-skin=bento] .fc .q{font-weight:700;letter-spacing:-.01em}
+:root[data-skin=bento] .fc .a{border-top:0;padding:16px 18px;border-radius:18px;background:color-mix(in srgb,var(--sea) 45%,var(--card))}
+
+/* buttons and chips */
+:root[data-skin=bento] button.b{border-radius:14px;padding:10px 20px}
+:root[data-skin=bento] .chips{gap:10px}
+:root[data-skin=bento] .chips button{border-radius:14px;min-height:44px;padding:8px 16px;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent)}
+:root[data-skin=bento] .seg{background:var(--card);padding:6px;border-radius:18px;display:inline-flex;gap:6px;box-shadow:var(--bt-shadow)}
+
+/* quiz options */
+:root[data-skin=bento] .opt{border-radius:16px;padding:14px 18px;margin:10px 0;background:color-mix(in srgb,var(--land) 60%,var(--card))}
+:root[data-skin=bento] .opt:hover{border-color:color-mix(in srgb,var(--mag) 50%,var(--line))}
+:root[data-skin=bento] .opt.good{background:var(--good-bg)}
+:root[data-skin=bento] .opt.wrong{background:var(--bad-bg)}
+:root[data-skin=bento] .opt.kies{box-shadow:none;border-width:2px;background:color-mix(in srgb,var(--mag) 9%,var(--card))}
+:root[data-skin=bento] .uitleg{border-left:0;border-radius:16px;padding:14px 18px;box-shadow:inset 4px 0 0 var(--brown)}
+:root[data-skin=bento] .uitleg.ok{box-shadow:inset 4px 0 0 var(--ok)}
+:root[data-skin=bento] .uitleg.no{box-shadow:inset 4px 0 0 var(--bad)}
+:root[data-skin=bento] .meter{height:12px;border-radius:99px}
+:root[data-skin=bento] .meter s{border-radius:99px}
+:root[data-skin=bento] .bars i{height:10px;border-radius:99px}
+:root[data-skin=bento] .test{border-radius:14px}
+:root[data-skin=bento] .xrev{border-radius:18px;border-left-width:1.5px;box-shadow:inset 5px 0 0 var(--line)}
+:root[data-skin=bento] .xrev.ok{box-shadow:inset 5px 0 0 var(--ok)}
+:root[data-skin=bento] .xrev.no{box-shadow:inset 5px 0 0 var(--bad)}
+:root[data-skin=bento] .xtimer{border-radius:12px}
+:root[data-skin=bento] .nums{gap:8px}
+:root[data-skin=bento] .nums button{border-radius:14px}
+:root[data-skin=bento] textarea.ans{border-radius:16px}
+:root[data-skin=bento] .big{letter-spacing:-.03em}
+
+/* code: rounded both layers identically (radius only, no metric changes) */
+:root[data-skin=bento] pre{border-radius:16px}
+:root[data-skin=bento] .codewrap{border-radius:18px}
+:root[data-skin=bento] .codewrap textarea#ed,:root[data-skin=bento] .codewrap textarea.code,:root[data-skin=bento] .codewrap pre.hl{border-radius:18px}
+:root[data-skin=bento] textarea#ed,:root[data-skin=bento] textarea.code{border-radius:18px}
+
+/* summary: nav tile + topic tile */
+:root[data-skin=bento] .sumgrid{gap:20px}
+:root[data-skin=bento] .sumnav{background:var(--card);border:var(--bt-edge);border-radius:24px;padding:10px;box-shadow:var(--bt-shadow);gap:4px}
+:root[data-skin=bento] .sumnav button{border-radius:16px;border-color:transparent;background:transparent;padding:10px 14px;min-height:44px}
+:root[data-skin=bento] .sumnav button:hover{background:color-mix(in srgb,var(--mag) 7%,var(--card));border-color:transparent}
+:root[data-skin=bento] .sumnav button[aria-current=true]{background:color-mix(in srgb,var(--mag) 13%,var(--card));border-color:var(--mag);box-shadow:none}
+:root[data-skin=bento] .sumtopic .nv,:root[data-skin=bento] .topic .nv{display:inline-block;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--brown) 12%,var(--card))}
+:root[data-skin=bento] .punt{border-radius:18px;background:color-mix(in srgb,var(--land) 50%,var(--card))}
+:root[data-skin=bento] .punt[open]{background:var(--card)}
+:root[data-skin=bento] summary.pkop:hover{border-radius:18px}
+:root[data-skin=bento] summary.pkop::before{border-radius:8px}
+:root[data-skin=bento] .uitbreiding{border-radius:0 14px 14px 0}
+
+/* footer as a quiet tile */
+:root[data-skin=bento] footer.band{padding-top:0}
+:root[data-skin=bento] footer>.wrap{background:var(--card);border:var(--bt-edge);border-radius:24px;padding:20px 24px;line-height:1.55}

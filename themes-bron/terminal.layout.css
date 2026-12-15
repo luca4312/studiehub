@@ -1,0 +1,131 @@
+/* Terminal: developer terminal / IDE layout. Mono type, square corners, window panels with title bars. */
+:root[data-skin=terminal]{--font:"Overpass Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;--mono:"Overpass Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;--radius:0px}
+:root[data-skin=terminal] body{font-size:15.5px;line-height:1.6;letter-spacing:-.01em}
+:root[data-skin=terminal] .band{padding-block:clamp(18px,3vw,34px)}
+:root[data-skin=terminal] header.band{padding-bottom:0;border-bottom:1px solid var(--line)}
+:root[data-skin=terminal] main.band{padding-top:clamp(20px,3vw,30px)}
+
+/* headings */
+:root[data-skin=terminal] h1{font-weight:700;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em;line-height:1.1}
+:root[data-skin=terminal] h1::before{content:"~/";color:var(--mag);margin-right:.15em}
+:root[data-skin=terminal] h1::after{content:"";display:inline-block;width:.5em;height:.9em;margin-left:.2em;vertical-align:-.08em;background:var(--mag)}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-skin=terminal] h1::after{animation:term-blink 1.1s steps(1) infinite}
+ @keyframes term-blink{50%{opacity:0}}
+}
+:root[data-skin=terminal] h2{font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
+:root[data-skin=terminal] h2::before{content:"> ";color:var(--mag)}
+:root[data-skin=terminal] h3{font-size:17px;font-weight:700}
+:root[data-skin=terminal] h3::before{content:"# ";color:var(--soft);font-weight:400}
+:root[data-skin=terminal] p{max-width:75ch}
+:root[data-skin=terminal] .lead{font-size:15.5px}
+:root[data-skin=terminal] .lead#sub::before{content:"// ";color:var(--mag)}
+
+/* period buttons + selects */
+:root[data-skin=terminal] #perioden .b,:root[data-skin=terminal] .skin select,:root[data-skin=terminal] .exsel{border-radius:0}
+:root[data-skin=terminal] .skin select,:root[data-skin=terminal] .exsel{border-width:1px;min-height:44px}
+
+/* progress */
+:root[data-skin=terminal] .prog .tot b{font-size:26px;letter-spacing:-.03em}
+:root[data-skin=terminal] .prog .bar,:root[data-skin=terminal] .prog .bar s,:root[data-skin=terminal] .bars i,:root[data-skin=terminal] .bars i s,:root[data-skin=terminal] .meter,:root[data-skin=terminal] .meter s{border-radius:0}
+:root[data-skin=terminal] .prog .bar{height:12px;border:1px solid var(--line);background:transparent}
+:root[data-skin=terminal] .prog .bar s{background:repeating-linear-gradient(90deg,var(--brown) 0 7px,transparent 7px 9px)}
+:root[data-skin=terminal] .prog .soorten .bar{height:8px}
+:root[data-skin=terminal] .prog .soorten .bar s{background:repeating-linear-gradient(90deg,var(--brown) 0 5px,transparent 5px 7px)}
+:root[data-skin=terminal] .meter s{background:repeating-linear-gradient(90deg,var(--mag) 0 7px,transparent 7px 9px)}
+
+/* nav: [ Tab ] */
+:root[data-skin=terminal] nav#nav{gap:2px;margin-top:18px}
+:root[data-skin=terminal] nav#nav a{border-radius:0;padding:11px 10px;color:var(--soft);font-weight:600;display:inline-flex;align-items:center}
+:root[data-skin=terminal] nav#nav a::before{content:"[\00a0";color:var(--soft);opacity:.6}
+:root[data-skin=terminal] nav#nav a::after{content:"\00a0]";color:var(--soft);opacity:.6}
+:root[data-skin=terminal] nav#nav a:hover{color:var(--ink)}
+:root[data-skin=terminal] nav#nav a:hover::before,:root[data-skin=terminal] nav#nav a:hover::after{color:var(--mag);opacity:1}
+:root[data-skin=terminal] nav#nav a[aria-current]{background:var(--land);color:var(--ink);box-shadow:inset 0 2px 0 var(--mag),inset 1px 0 0 var(--line),inset -1px 0 0 var(--line)}
+:root[data-skin=terminal] nav#nav a[aria-current]::before,:root[data-skin=terminal] nav#nav a[aria-current]::after{color:var(--mag);opacity:1}
+@media(max-width:600px){:root[data-skin=terminal] nav#nav a{padding:11px 6px;font-size:14.5px}}
+
+/* chips: [x] / [ ] */
+:root[data-skin=terminal] .chips{gap:6px}
+:root[data-skin=terminal] .chips button{border-radius:0;border-width:1px;border-style:dashed;min-height:44px;font-size:14.5px}
+:root[data-skin=terminal] .chips button::before{content:"[\00a0]\00a0";color:var(--soft)}
+:root[data-skin=terminal] .chips button[aria-pressed=true]{border-style:solid}
+:root[data-skin=terminal] .chips button[aria-pressed=true]::before{content:"[x]\00a0";color:inherit}
+
+/* buttons */
+:root[data-skin=terminal] button.b{border-radius:2px;letter-spacing:-.01em;padding:10px 18px}
+:root[data-skin=terminal] button.b.alt{border-width:1px}
+:root[data-skin=terminal] .row.seg{gap:0}
+:root[data-skin=terminal] .row.seg button.b{border-radius:0}
+:root[data-skin=terminal] .row.seg button.b.alt,:root[data-skin=terminal] .row.seg button.b[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* window panels with a title bar */
+:root[data-skin=terminal] .grid{gap:22px}
+:root[data-skin=terminal] .fc,:root[data-skin=terminal] .qbox,:root[data-skin=terminal] .side,:root[data-skin=terminal] .sumtopic,:root[data-skin=terminal] .topic{position:relative;border:1px solid var(--line);border-radius:2px;box-shadow:none;padding-top:52px}
+:root[data-skin=terminal] .fc::before,:root[data-skin=terminal] .qbox::before,:root[data-skin=terminal] .side::before,:root[data-skin=terminal] .sumtopic::before,:root[data-skin=terminal] .topic::before{content:"\25CF\00a0\25CF\00a0\25CF";position:absolute;inset:0 0 auto 0;height:30px;padding:0 12px;display:flex;align-items:center;font-size:13px;line-height:1;color:var(--soft);background:color-mix(in srgb,var(--line) 45%,var(--card));border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;pointer-events:none}
+:root[data-skin=terminal] #fc::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 flashcard.md"}
+:root[data-skin=terminal] #qbox::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 quiz.sh"}
+:root[data-skin=terminal] #tbox::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 editor"}
+:root[data-skin=terminal] #obox::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 open_vraag.txt"}
+:root[data-skin=terminal] #mbox::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 mix.sh"}
+:root[data-skin=terminal] #xbox::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 oefentoets"}
+:root[data-skin=terminal] .side::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 info.log"}
+:root[data-skin=terminal] .sumtopic::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 samenvatting.md"}
+:root[data-skin=terminal] .topic::before{content:"\25CF\00a0\25CF\00a0\25CF\00a0\00a0 notes.md"}
+:root[data-skin=terminal] .fc{min-height:320px}
+:root[data-skin=terminal] .fc .tag{font-size:14px}
+:root[data-skin=terminal] .fc .tag::before{content:"@";color:var(--soft)}
+:root[data-skin=terminal] .fc .q{font-size:clamp(19px,2.6vw,24px);font-weight:700;letter-spacing:-.02em;line-height:1.35}
+:root[data-skin=terminal] .fc .a{border-top:1px dashed var(--line)}
+:root[data-skin=terminal] .fc .hint::before{content:"$ ";color:var(--mag)}
+
+/* quiz options */
+:root[data-skin=terminal] .opt{border-radius:0;border-width:1px;padding:12px 14px 12px 44px;position:relative;margin:6px 0}
+:root[data-skin=terminal] .opt::before{content:"( )";position:absolute;left:10px;top:12px;color:var(--soft);white-space:pre}
+:root[data-skin=terminal] .opt.kies::before{content:"(*)";color:var(--mag)}
+:root[data-skin=terminal] .opt.good::before{content:"[+]";color:var(--ok);font-weight:700}
+:root[data-skin=terminal] .opt.wrong::before{content:"[x]";color:var(--bad);font-weight:700}
+:root[data-skin=terminal] .opt:hover{border-color:var(--mag)}
+:root[data-skin=terminal] .test,:root[data-skin=terminal] .xrev{border-radius:0;border-width:1px;border-style:dashed}
+:root[data-skin=terminal] .xrev{border-left-width:4px;border-left-style:solid}
+:root[data-skin=terminal] .xtimer{border-radius:0;border-width:1px}
+:root[data-skin=terminal] .nums{gap:4px}
+:root[data-skin=terminal] .nums button{border-radius:0;border-width:1px}
+:root[data-skin=terminal] .kw span{border-radius:0;border-width:1px;border-style:dashed}
+:root[data-skin=terminal] .kw span.hit{border-style:solid}
+:root[data-skin=terminal] .big{letter-spacing:-.04em}
+
+/* code (editor textarea and pre.hl get identical changes: only radius) */
+:root[data-skin=terminal] pre:not(.hl){border-radius:0;border-left:3px solid var(--mag)}
+:root[data-skin=terminal] code{border-radius:0}
+:root[data-skin=terminal] .codewrap,:root[data-skin=terminal] .codewrap textarea#ed,:root[data-skin=terminal] .codewrap textarea.code,:root[data-skin=terminal] .codewrap pre.hl,:root[data-skin=terminal] textarea#ed,:root[data-skin=terminal] textarea.code{border-radius:0}
+:root[data-skin=terminal] textarea.ans{border-radius:0;border-width:1px;font-family:var(--mono)}
+
+/* summary */
+:root[data-skin=terminal] .sumgrid{grid-template-columns:250px minmax(0,1fr);gap:22px}
+:root[data-skin=terminal] .sumnav{gap:0;border:1px solid var(--line);background:var(--card)}
+:root[data-skin=terminal] .sumnav button{border-radius:0;border:0;border-bottom:1px dashed var(--line);background:transparent;min-height:44px}
+:root[data-skin=terminal] .sumnav button:last-child{border-bottom:0}
+:root[data-skin=terminal] .sumnav button::before{content:"\25B8\00a0";color:var(--soft)}
+:root[data-skin=terminal] .sumnav button[aria-current=true]{background:color-mix(in srgb,var(--mag) 10%,var(--card));box-shadow:inset 3px 0 0 var(--mag)}
+:root[data-skin=terminal] .sumnav button[aria-current=true]::before{content:"\25BE\00a0";color:var(--mag)}
+:root[data-skin=terminal] .sumnav button:hover{background:color-mix(in srgb,var(--mag) 6%,var(--card))}
+:root[data-skin=terminal] .sumtopic h2{font-size:clamp(22px,2.6vw,28px)}
+:root[data-skin=terminal] .punt{border-radius:0;border-width:1px;margin:6px 0}
+:root[data-skin=terminal] summary.pkop:hover{border-radius:0}
+:root[data-skin=terminal] summary.pkop::before{border-radius:0}
+:root[data-skin=terminal] .pkop{font-size:15.5px}
+:root[data-skin=terminal] .uitbreiding{border-radius:0;border-left-style:dashed}
+:root[data-skin=terminal] .topic li.meer summary::before{border-radius:0}
+@media(max-width:900px){
+ :root[data-skin=terminal] .sumgrid{grid-template-columns:minmax(0,1fr)}
+ :root[data-skin=terminal] .sumnav{flex-direction:row;border:0;background:transparent;gap:4px}
+ :root[data-skin=terminal] .sumnav button{border:1px solid var(--line);background:var(--card)}
+ :root[data-skin=terminal] .sumnav button:last-child{border-bottom:1px solid var(--line)}
+}
+
+/* tables + footer */
+:root[data-skin=terminal] th{border-bottom:1px solid var(--ink)}
+:root[data-skin=terminal] td{border-bottom:1px dashed var(--line)}
+:root[data-skin=terminal] footer.band{border-top:1px dashed var(--line)}
+:root[data-skin=terminal] footer .wrap::before{content:"$ cat README";display:block;color:var(--mag);margin-bottom:6px}

@@ -1,0 +1,170 @@
+/* Kaart (standaard): verfijnde versie van de vertrouwde opbouw.
+   Header-band met mappentabs die op de pagina aansluiten, kaarten met zachte gelaagde schaduw,
+   flashcard als fysieke stapel kaarten. Schaduwkleur komt uit --code-bg (donker in licht en donker). */
+:root[data-skin=kaart]{
+ --radius:12px;
+ --font:Overpass,system-ui,sans-serif;
+ --mono:"Overpass Mono",ui-monospace,monospace;
+ --k-sh1:color-mix(in srgb,var(--code-bg) 7%,transparent);
+ --k-sh2:color-mix(in srgb,var(--code-bg) 10%,transparent);
+ --k-sh3:color-mix(in srgb,var(--code-bg) 16%,transparent);
+ --k-shadow:0 1px 2px var(--k-sh2),0 4px 12px -2px var(--k-sh1),0 14px 32px -12px var(--k-sh2);
+}
+
+/* ---------- header ---------- */
+:root[data-skin=kaart] header.band{
+ position:relative;
+ padding-top:clamp(20px,3.2vw,40px);
+ background:linear-gradient(180deg,var(--sea),color-mix(in srgb,var(--sea) 88%,var(--land)));
+ border-bottom:1px solid color-mix(in srgb,var(--line) 70%,var(--sea));
+}
+:root[data-skin=kaart] h1{font-weight:800;letter-spacing:-.025em;margin-bottom:6px}
+:root[data-skin=kaart] .lead#sub{font-size:17px;margin-bottom:14px}
+:root[data-skin=kaart] .skin select{border-radius:10px;border-width:1px;box-shadow:0 1px 2px var(--k-sh1);min-height:40px}
+
+/* periode-knoppen als nette segmenten */
+:root[data-skin=kaart] #perioden{gap:6px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--card) 45%,transparent);border:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+:root[data-skin=kaart] #perioden .b{border-radius:10px;min-height:40px;border:1px solid transparent}
+:root[data-skin=kaart] #perioden .b.alt{background:transparent;border-color:transparent;box-shadow:none}
+:root[data-skin=kaart] #perioden .b.alt:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}
+:root[data-skin=kaart] #perioden .b:not(.alt){box-shadow:0 1px 2px var(--k-sh2),0 3px 8px -3px var(--k-sh2)}
+
+/* voortgang */
+:root[data-skin=kaart] #stats{margin-top:4px}
+:root[data-skin=kaart] .prog{padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--card) 62%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+:root[data-skin=kaart] .prog .bar{height:8px}
+:root[data-skin=kaart] .prog .bar s{background:linear-gradient(90deg,var(--brown),color-mix(in srgb,var(--brown) 70%,var(--mag)))}
+:root[data-skin=kaart] .prog .soorten .bar{height:5px}
+
+/* mappentabs */
+:root[data-skin=kaart] nav#nav{gap:4px;margin-top:24px}
+:root[data-skin=kaart] nav#nav a{
+ position:relative;padding:12px 18px 13px;border-radius:12px 12px 0 0;
+ color:var(--soft);font-weight:600;
+ background:color-mix(in srgb,var(--card) 28%,transparent);
+ border:1px solid transparent;border-bottom:0;
+ transition:background .15s,color .15s;
+}
+:root[data-skin=kaart] nav#nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--card) 55%,transparent)}
+:root[data-skin=kaart] nav#nav a[aria-current]{
+ color:var(--ink);background:var(--land);
+ border-color:color-mix(in srgb,var(--line) 70%,var(--sea));
+ box-shadow:0 -3px 10px -6px var(--k-sh3);
+ margin-bottom:-1px;padding-bottom:14px;z-index:1;
+}
+:root[data-skin=kaart] nav#nav a[aria-current]::before{
+ content:"";position:absolute;left:14px;right:14px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--mag);
+}
+
+/* ---------- algemeen ---------- */
+:root[data-skin=kaart] main.band{padding-top:clamp(24px,3.4vw,40px)}
+:root[data-skin=kaart] h2{letter-spacing:-.015em}
+:root[data-skin=kaart] h3{letter-spacing:-.01em}
+
+/* chips */
+:root[data-skin=kaart] .chips button{min-height:44px;padding:8px 16px;border-width:1px;box-shadow:0 1px 2px var(--k-sh1);font-weight:500}
+:root[data-skin=kaart] .chips button:hover{border-color:color-mix(in srgb,var(--mag) 50%,var(--line))}
+:root[data-skin=kaart] .chips button[aria-pressed=true]{box-shadow:0 1px 2px var(--k-sh2),0 4px 10px -4px var(--k-sh3)}
+
+/* knoppen */
+:root[data-skin=kaart] button.b{border-radius:11px;padding:10px 20px;box-shadow:0 1px 2px var(--k-sh2),0 4px 10px -5px var(--k-sh3)}
+:root[data-skin=kaart] button.b.alt{border-width:1px;background:var(--card);box-shadow:0 1px 2px var(--k-sh1)}
+:root[data-skin=kaart] button.b.alt:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+:root[data-skin=kaart] button.b:not(.alt):not(:disabled):hover{filter:brightness(1.06)}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-skin=kaart] button.b{transition:background .15s,transform .12s,box-shadow .15s}
+ :root[data-skin=kaart] button.b:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 1px var(--k-sh2)}
+}
+
+/* kaarten / panelen */
+:root[data-skin=kaart] .side,
+:root[data-skin=kaart] .qbox,
+:root[data-skin=kaart] .topic,
+:root[data-skin=kaart] .sumtopic{border-width:1px;box-shadow:var(--k-shadow)}
+:root[data-skin=kaart] .side{border-radius:16px;padding:22px}
+:root[data-skin=kaart] .qbox{border-radius:18px;padding:clamp(20px,3vw,30px)}
+:root[data-skin=kaart] .side h3{font-size:18px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+
+/* flashcard: fysieke kaart op een stapel */
+:root[data-skin=kaart] .fc{
+ position:relative;border-width:1px;border-radius:20px;padding:clamp(22px,3.2vw,34px);min-height:350px;
+ margin-bottom:22px;
+ box-shadow:
+  0 1px 2px var(--k-sh2),
+  0 12px 28px -14px var(--k-sh3),
+  0 9px 0 -5px var(--card),
+  0 9px 0 -4px var(--line),
+  0 18px 0 -10px var(--card),
+  0 18px 0 -9px var(--line),
+  0 20px 26px -14px var(--k-sh3);
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-skin=kaart] .fc{transition:transform .18s}
+ :root[data-skin=kaart] .fc:hover{transform:translateY(-2px)}
+}
+:root[data-skin=kaart] .fc:focus-visible{outline:3px solid var(--mag);outline-offset:4px}
+:root[data-skin=kaart] .fc .tag{
+ align-self:flex-start;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+ padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--brown) 12%,var(--card));
+}
+:root[data-skin=kaart] .fc .q{margin:22px 0 18px;letter-spacing:-.01em}
+:root[data-skin=kaart] .fc .a{border-top:1.5px dashed var(--line);padding-top:18px;line-height:1.6}
+:root[data-skin=kaart] .fc .hint{padding-top:14px}
+
+/* quiz-opties */
+:root[data-skin=kaart] .opt{border-width:1px;border-radius:12px;padding:13px 18px;margin:10px 0;box-shadow:0 1px 2px var(--k-sh1);line-height:1.45}
+:root[data-skin=kaart] .opt:hover:not(.good):not(.wrong):not(:disabled){border-color:color-mix(in srgb,var(--mag) 55%,var(--line));background:color-mix(in srgb,var(--mag) 4%,var(--card))}
+:root[data-skin=kaart] .opt.good{box-shadow:inset 4px 0 0 var(--ok)}
+:root[data-skin=kaart] .opt.wrong{box-shadow:inset 4px 0 0 var(--bad)}
+:root[data-skin=kaart] .uitleg{border-radius:0 12px 12px 0;padding:14px 18px}
+:root[data-skin=kaart] .meter{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 80%,transparent)}
+:root[data-skin=kaart] .meter s{border-radius:99px}
+:root[data-skin=kaart] .bars i{height:7px;border-radius:99px}
+:root[data-skin=kaart] .bars i s{border-radius:99px}
+
+/* code-editor: alleen de wrapper aanpassen (textarea en pre.hl blijven identiek) */
+:root[data-skin=kaart] .codewrap{border-radius:12px;box-shadow:0 1px 2px var(--k-sh2),0 8px 20px -10px var(--k-sh3)}
+:root[data-skin=kaart] pre{border-radius:12px}
+
+/* toets */
+:root[data-skin=kaart] .nums{gap:8px}
+:root[data-skin=kaart] .nums button{border-radius:12px;border-width:1px;box-shadow:0 1px 2px var(--k-sh1)}
+:root[data-skin=kaart] .xrev{border-radius:14px;border-width:1px;border-left-width:5px;background:var(--card);box-shadow:0 1px 2px var(--k-sh1)}
+:root[data-skin=kaart] .xtimer{border-radius:10px}
+:root[data-skin=kaart] textarea.ans{border-radius:12px;border-width:1px}
+:root[data-skin=kaart] .test{border-radius:12px;border-width:1px}
+:root[data-skin=kaart] .big{letter-spacing:-.03em}
+
+/* samenvatting */
+:root[data-skin=kaart] .sumgrid{gap:32px}
+:root[data-skin=kaart] .sumnav{gap:4px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--k-shadow)}
+:root[data-skin=kaart] .sumnav button{border:1px solid transparent;border-radius:10px;min-height:44px;background:transparent}
+:root[data-skin=kaart] .sumnav button:hover{border-color:transparent;background:color-mix(in srgb,var(--mag) 6%,var(--card))}
+:root[data-skin=kaart] .sumnav button[aria-current=true]{border-color:transparent;background:color-mix(in srgb,var(--mag) 10%,var(--card));box-shadow:inset 3px 0 0 var(--mag)}
+:root[data-skin=kaart] .sumtopic{border-radius:20px}
+:root[data-skin=kaart] .sumtopic .nv{letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+:root[data-skin=kaart] .sumtopic h2{padding-bottom:14px;border-bottom:1px solid var(--line)}
+:root[data-skin=kaart] .punt{border-width:1px;border-radius:14px;margin:8px 0}
+:root[data-skin=kaart] .punt[open]{box-shadow:0 1px 2px var(--k-sh1),0 8px 20px -12px var(--k-sh2)}
+:root[data-skin=kaart] .pkop{line-height:1.5}
+:root[data-skin=kaart] summary.pkop{min-height:44px}
+:root[data-skin=kaart] summary.pkop::before{border-radius:7px;top:14px}
+:root[data-skin=kaart] summary.pkop:hover{border-radius:14px}
+:root[data-skin=kaart] .topic{border-radius:16px}
+:root[data-skin=kaart] .uitbreiding{border-radius:0 10px 10px 0}
+@media(max-width:900px){
+ :root[data-skin=kaart] .sumnav{position:static;flex-direction:row;overflow-x:auto;padding:6px}
+}
+
+/* footer */
+:root[data-skin=kaart] footer.band{border-top:1px solid var(--line);margin-top:24px;line-height:1.6}
+
+/* mobiel */
+@media(max-width:600px){
+ :root[data-skin=kaart] nav#nav a{padding:12px 14px 13px}
+ :root[data-skin=kaart] .prog{padding:14px}
+ :root[data-skin=kaart] .fc{min-height:300px}
+}
+
+/* Python/SQL-keuze: niet-gekozen knop rustig */
+:root[data-skin=kaart] .seg button.b[aria-pressed=false]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px var(--k-sh1)}
