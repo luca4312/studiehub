@@ -1516,6 +1516,7 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask{display:block;font-size:19px;font-weight:600;line-height:1.5}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
+.kern{color:var(--mag);font-weight:700}
 .uitleg pre code{background:none;padding:0;font-weight:inherit;font-size:inherit;border-radius:0}
 @media (hover:none){.kbd-hint{display:none}}
 .qbox h2{margin-top:10px;margin-bottom:18px;line-height:1.3}
@@ -1701,6 +1702,11 @@ function qsplit(t){
 function qlines(t){const out=[];let r=String(t??'');for(let k=0;k<12;k++){const [c,v]=qsplit(r);if(!c){out.unshift(v);break}out.unshift(v);r=c}return out}
 function qh(t,task){if(task)return '<span class="qtask">'+qlines(t).map(l=>'<span class="qline">'+qt(l)+'</span>').join('')+'</span>';const [c,v]=qsplit(t);return (c?'<span class="qctx">'+qt(c)+'</span>':'')+'<span class="qvr">'+qt(v)+'</span>'}
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// belangrijkheid: 3 = hoofdzaak, 2 = onderdeel, 1 = detail. Hoofdzaken komen vaker voor.
+const WF={1:1,2:2.5,3:5};
+const wOf=id=>(P&&P.W&&P.W[id])||2;
+function wmix(a,idf,r){r=r||Math.random;return a.map(x=>({x,k:Math.pow(r()||1e-9,1/WF[wOf(idf(x))])})).sort((p,q)=>q.k-p.k).map(p=>p.x)}
+const kern=id=>wOf(id)===3?' · <b class="kern">kern</b>':'';
 const PER=window.PERIODES||{};
 function setSkin(v){if(!$('skin').querySelector('option[value="'+v+'"]'))v='kaart';document.documentElement.setAttribute('data-skin',v);$('skin').value=v;try{localStorage.setItem('ictjou-thema',v)}catch(e){}}
 try{setSkin(localStorage.getItem('ictjou-thema')||'kaart')}catch(e){setSkin('kaart')}
@@ -1780,7 +1786,7 @@ function stats(){
 let deck=null,cur=null,open=false;
 function build(){
  const idx=CARDS.map((c,i)=>i).filter(i=>st.on.includes(CARDS[i][0]));
- deck=[...mix(idx.filter(i=>!st.known[i])),...mix(idx.filter(i=>st.known[i]))];
+ deck=[...wmix(idx.filter(i=>!st.known[i]),i=>IDS.c[i]),...wmix(idx.filter(i=>st.known[i]),i=>IDS.c[i])];
 }
 const toTop=id=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)window.scrollTo({top:r.top+scrollY-80})};
 const finePtr=()=>matchMedia('(pointer:fine)').matches;
@@ -1788,7 +1794,7 @@ let cardShown=0;
 function nextCard(){if(!deck||!deck.length)build();cur=deck.shift();open=false;cardShown=Date.now();drawCard()}
 function drawCard(){
  const c=CARDS[cur];if(!c){$('fc').innerHTML='<p>Geen kaarten voor deze selectie.</p>';return}
- $('fc').innerHTML='<span class="tag">'+esc(T[c[0]])+(st.known[cur]?' · gekend':'')+'</span><div class="q">'+c[1]+'</div>'+(open?'<div class="a">'+c[2]+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';
+ $('fc').innerHTML='<span class="tag">'+esc(T[c[0]])+(wOf(IDS.c[cur])===3?' · kern':'')+(st.known[cur]?' · gekend':'')+'</span><div class="q">'+c[1]+'</div>'+(open?'<div class="a">'+c[2]+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';
 }
 const flip=()=>{open=!open;drawCard()};
 $('fc').addEventListener('click',flip);
@@ -1825,7 +1831,7 @@ function startQuiz(onlyWrong){
  let pool=Q.map((q,i)=>i);
  if(onlyWrong){pool=pool.filter(i=>st.wrong[i]);if(!pool.length)pool=Q.map((q,i)=>i)}
  else pool=pool.filter(i=>st.on.includes(Q[i].t));
- qs=mix(pool).slice(0,10).map(i=>({i,ord:mix([0,1,2,3])}));qi=0;score=0;drawQ();
+ qs=wmix(pool,i=>IDS.q[i]).slice(0,10).map(i=>({i,ord:mix([0,1,2,3])}));qi=0;score=0;drawQ();
 }
 function drawQ(){
  if(!qs.length){$('qbox').innerHTML='<p>Geen quizvragen voor deze selectie.</p>';return}
@@ -1835,7 +1841,7 @@ function drawQ(){
   $('again').onclick=()=>startQuiz(false);return;
  }
  const {i,ord}=qs[qi],q=Q[i];answered=false;qShown=Date.now();
- $('qbox').innerHTML='<small style="color:var(--soft)">Vraag '+(qi+1)+' van '+qs.length+' · '+esc(T[q.t])+'</small><div class="meter"><s style="width:'+(qi/qs.length*100)+'%"></s></div><h2>'+qh(q.q)+'</h2>'+(q.c?'<pre><code>'+hlAuto(q.c)+'</code></pre>':'')+ord.map(o=>'<button class="opt" data-o="'+o+'">'+qt(q.o[o])+'</button>').join('')+'<div id="fb"></div>';
+ $('qbox').innerHTML='<small style="color:var(--soft)">Vraag '+(qi+1)+' van '+qs.length+' · '+esc(T[q.t])+kern(IDS.q[qs[qi].i])+'</small><div class="meter"><s style="width:'+(qi/qs.length*100)+'%"></s></div><h2>'+qh(q.q)+'</h2>'+(q.c?'<pre><code>'+hlAuto(q.c)+'</code></pre>':'')+ord.map(o=>'<button class="opt" data-o="'+o+'">'+qt(q.o[o])+'</button>').join('')+'<div id="fb"></div>';
 }
 $('qbox').addEventListener('click',e=>{
  const b=e.target.closest('.opt');
@@ -2124,10 +2130,10 @@ const MT={mc:'Meerkeuze',kv:'Open vraag',py:'Python typen',sql:'SQL typen'};
 function startMix(){
  const on=x=>st.on.includes(x.t);
  const pools={
-  mc:mix(Q.map((q,i)=>i).filter(i=>on(Q[i]))).map(i=>({s:'mc',i,ord:mix([0,1,2,3])})),
-  kv:mix(KV.map((o,i)=>({...o,i})).filter(on)).map(o=>({s:'kv',o})),
-  py:mix(OPEN.filter(o=>o.s==='py'&&on(o))).map(o=>({s:'py',o})),
-  sql:mix(OPEN.filter(o=>o.s==='sql'&&on(o))).map(o=>({s:'sql',o}))};
+  mc:wmix(Q.map((q,i)=>i).filter(i=>on(Q[i])),i=>IDS.q[i]).map(i=>({s:'mc',i,ord:mix([0,1,2,3])})),
+  kv:wmix(KV.map((o,i)=>({...o,i})).filter(on),o=>IDS.k[o.i]).map(o=>({s:'kv',o})),
+  py:wmix(OPEN.filter(o=>o.s==='py'&&on(o)),o=>o.k).map(o=>({s:'py',o})),
+  sql:wmix(OPEN.filter(o=>o.s==='sql'&&on(o)),o=>o.k).map(o=>({s:'sql',o}))};
  const want={mc:4,kv:3,py:2,sql:1},r=[];
  for(const k in want)r.push(...pools[k].splice(0,want[k]));
  const rest=mix([...pools.mc,...pools.kv,...pools.py,...pools.sql]);
@@ -2198,7 +2204,7 @@ function pickNew(L,cur,isDone){
  if(L.length<2)return 0;
  let c=L.map((x,i)=>i).filter(i=>i!==cur&&!isDone(L[i]));
  if(!c.length)c=L.map((x,i)=>i).filter(i=>i!==cur);
- return c[Math.floor(Math.random()*c.length)];
+ return wmix(c,i=>L[i].k||L[i].id||IDS.k[L[i].i])[0];
 }
 $('vernieuw').onclick=()=>{
  if(view==='kaarten'){deck=null;nextCard()}
@@ -2228,7 +2234,9 @@ const XT={mc:'Meerkeuze',kv:'Open vraag',py:'Python',sql:'SQL'};
 function rng(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function smix(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pickSpread(list,n,r){
- const by={};for(const x of smix(list,r))(by[x.t]=by[x.t]||[]).push(x);
+ const xid=x=>x.s==='mc'?IDS.q[x.i]:x.s==='kv'?IDS.k[x.o.i]:x.o.k;
+ const hoofd=list.filter(x=>wOf(xid(x))>1);if(hoofd.length>=n)list=hoofd;
+ const by={};for(const x of wmix(list,xid,r))(by[x.t]=by[x.t]||[]).push(x);
  const ks=smix(Object.keys(by),r),out=[];
  while(out.length<n&&ks.some(k=>by[k].length))for(const k of ks){if(out.length>=n)break;if(by[k].length)out.push(by[k].shift())}
  return out;
@@ -2237,7 +2245,7 @@ function buildExam(versie,lang){
  const r=rng(pid+'-'+(versie==='W'?Date.now():versie)+'-'+lang);
  const n=lang==='kort'?{mc:9,kv:3,py:2,sql:1}:{mc:18,kv:6,py:3,sql:3};
  const items=[
-  ...pickSpread(Q.map((q,i)=>({t:q.t,s:'mc',i})),n.mc,r).map(x=>({...x,ord:smix([0,1,2,3],r)})),
+  ...pickSpread(Q.map((q,i)=>({t:q.t,s:'mc',i})),n.mc,r).map(x=>({...x,ord:mix([0,1,2,3])})),
   ...pickSpread(KV.map((o,i)=>({t:o.t,s:'kv',o:{...o,i}})),n.kv,r),
   ...pickSpread(OPEN.filter(o=>o.s==='py').map(o=>({t:o.t,s:'py',o})),n.py,r),
   ...pickSpread(OPEN.filter(o=>o.s==='sql').map(o=>({t:o.t,s:'sql',o})),n.sql,r)];
