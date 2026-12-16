@@ -1518,6 +1518,7 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
 .kern{color:var(--mag);font-weight:700}
+.bron{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--soft)}.bron>span{font-weight:700;color:var(--brown)}.bron a{color:inherit}
 .instel{position:relative}.instel>summary{list-style:none;cursor:pointer}.instel>summary::-webkit-details-marker{display:none}
 .instelpan{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 28px -12px rgba(0,0,0,.4);min-width:230px}
 #minibar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(0,0,0,.45);transform:translateY(-105%);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),opacity .2s ease,visibility 0s linear .25s}
@@ -2069,16 +2070,23 @@ function markeer(root,woorden){
   while((m=re.exec(low))){f.append(raw.slice(last,m.index));const mk=document.createElement('mark');mk.textContent=raw.slice(m.index,m.index+m[0].length);f.append(mk);last=m.index+m[0].length;if(!m[0].length)re.lastIndex++}
   f.append(raw.slice(last));n.parentNode.replaceChild(f,n)}
 }
-function puntHtml(p,x,open){
- if(!x)return '<div class="punt"><div class="pkop">'+p+'</div></div>';
- return '<details class="punt"'+(open?' open':'')+'><summary class="pkop">'+p+'</summary><div class="pbody'+(x[1]?' twee':'')+'"><div class="puitleg">'+x[0]+'</div>'+(x[1]?'<div class="pcode"><small>Voorbeeld</small><pre><code>'+hlAuto(x[1])+'</code></pre></div>':'')+'</div></details>';
+// bronvermelding: P.BRON[id]={titel,module,kop,positie,zin,url}; SUM[k].b[i]=[ids], SUM[k].bc=[ids] voor het codevoorbeeld
+const bronLijst=ids=>(ids||[]).map(id=>P.BRON&&P.BRON[id]).filter(Boolean);
+function bronHtml(ids){const L=bronLijst(ids);if(!L.length)return '';
+ return '<div class="bron"><span>Bron:</span> '+L.map(b=>{const t='<b>'+esc(b.titel)+'</b>'+(b.module&&!b.titel.includes(b.module)?' ('+esc(b.module)+')':'')+(b.kop?' › '+esc(b.kop):'')+(b.positie?' · '+esc(b.positie):'');
+  return b.url?'<a href="'+esc(b.url+(b.zin?'#:~:text='+encodeURIComponent(b.zin):''))+'" target="_blank" rel="noopener">'+t+'</a>':t}).join('; ')+'</div>'}
+const bronTxt=ids=>bronLijst(ids).map(b=>b.titel+(b.module&&!b.titel.includes(b.module)?' ('+b.module+')':'')+(b.kop?' > '+b.kop:'')+(b.positie?', '+b.positie:'')+(b.url?' '+b.url:'')).join('; ');
+function puntHtml(p,x,open,b){
+ if(!x)return '<div class="punt"><div class="pkop">'+p+'</div>'+(b&&b.length?'<div class="pbody">'+bronHtml(b)+'</div>':'')+'</div>';
+ return '<details class="punt"'+(open?' open':'')+'><summary class="pkop">'+p+'</summary><div class="pbody'+(x[1]?' twee':'')+'"><div class="puitleg">'+x[0]+bronHtml(b)+'</div>'+(x[1]?'<div class="pcode"><small>Voorbeeld</small><pre><code>'+hlAuto(x[1])+'</code></pre></div>':'')+'</div></details>';
 }
+const codeHtml=s=>'<div class="punt"><div class="pkop"><b>Codevoorbeeld</b></div><pre style="margin:8px 16px 14px"><code>'+hlAuto(s.code)+'</code></pre>'+(s.bc&&s.bc.length?'<div style="margin:-4px 16px 14px">'+bronHtml(s.bc)+'</div>':'')+'</div>';
 function renderZoek(){
  const {woorden,res}=zoekTreffers(sumQ),n=res.reduce((a,r)=>a+r.hits.length,0);
  $('sumqinfo').textContent=n?n+' treffer'+(n>1?'s':'')+' in '+res.length+' onderwerp'+(res.length>1?'en':''):'Niets gevonden in de samenvatting van '+P.naam+'.';
  $('sumnav').innerHTML=res.map(r=>'<button data-z="'+r.k+'"><b>'+esc(T[r.k])+'</b><small>'+r.hits.length+' treffer'+(r.hits.length>1?'s':'')+'</small></button>').join('')+'<button data-wis="1"><b>× Zoeken wissen</b><small>terug naar de onderwerpen</small></button>';
  $('topics').innerHTML=res.length?res.map(r=>{const S=P.SUM[r.k];return '<article class="sumtopic zoekres" id="z-'+r.k+'"><span class="nv">'+S.nv+'</span><h2>'+esc(T[r.k])+'</h2>'+
-  r.hits.map(i=>i==='code'?'<div class="punt"><div class="pkop"><b>Codevoorbeeld</b></div><pre style="margin:8px 16px 14px"><code>'+hlAuto(S.code)+'</code></pre></div>':puntHtml(S.p[i],S.x&&S.x[i],true)).join('')+
+  r.hits.map(i=>i==='code'?codeHtml(S):puntHtml(S.p[i],S.x&&S.x[i],true,S.b&&S.b[i])).join('')+
   '<div class="row" style="margin-top:14px"><button class="b alt" data-open="'+r.k+'">Open dit onderwerp →</button></div></article>'}).join(''):'<div class="sumtopic"><p>Geen treffers voor <b>'+esc(sumQ)+'</b>. Probeer een ander of korter woord.</p></div>';
  markeer($('topics'),woorden);
 }
@@ -2095,10 +2103,8 @@ function renderTopics(){
  if(!sumk){$('topics').innerHTML='';return}
  const s=P.SUM[sumk],i0=keys.indexOf(sumk);
  $('topics').innerHTML='<article class="sumtopic"><span class="nv">'+s.nv+'</span><h2>'+esc(T[sumk])+'</h2>'+
-  s.p.map((p,i)=>{const x=s.x&&s.x[i];
-   if(!x)return '<div class="punt"><div class="pkop">'+p+'</div></div>';
-   return '<details class="punt"><summary class="pkop">'+p+'</summary><div class="pbody'+(x[1]?' twee':'')+'"><div class="puitleg">'+x[0]+'</div>'+(x[1]?'<div class="pcode"><small>Voorbeeld</small><pre><code>'+hlAuto(x[1])+'</code></pre></div>':'')+'</div></details>'}).join('')+
-  (s.code?'<div class="punt"><div class="pkop"><b>Codevoorbeeld</b></div><pre style="margin:8px 16px 14px"><code>'+hlAuto(s.code)+'</code></pre></div>':'')+
+  s.p.map((p,i)=>puntHtml(p,s.x&&s.x[i],false,s.b&&s.b[i])).join('')+
+  (s.code?codeHtml(s):'')+
   '<div class="row" style="justify-content:space-between;margin-top:18px">'+(i0>0?'<button class="b alt" data-go="'+keys[i0-1]+'">← '+esc(T[keys[i0-1]])+'</button>':'<span></span>')+(i0<keys.length-1?'<button class="b" data-go="'+keys[i0+1]+'">'+esc(T[keys[i0+1]])+' →</button>':'')+'</div></article>';
  $('alleopen').textContent='Alles openklappen';
 }
@@ -2426,20 +2432,20 @@ function maakExport(fmt,scope){
  if(fmt==='md'){
   let o='# '+titel+'\n';
   for(const d of data){o+='\n## '+d.naam+'\n\n_'+d.s.nv+'_\n';
-   d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n### '+h2md(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2md(x[0])+'\n';if(x[1])o+='\n```\n'+x[1]+'\n```\n'}});
+   d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n### '+h2md(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2md(x[0])+'\n';if(x[1])o+='\n```\n'+x[1]+'\n```\n'}const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='\n_Bron: '+bt+'_\n'});
    if(d.s.code)o+='\n**Codevoorbeeld**\n\n```\n'+d.s.code+'\n```\n'}
   return o;
  }
  if(fmt==='txt'){
   let o=titel+'\n'+'='.repeat(titel.length)+'\n';
   for(const d of data){o+='\n\n'+d.naam.toUpperCase()+' ('+d.s.nv+')\n'+'-'.repeat(d.naam.length)+'\n';
-   d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n* '+h2txt(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2txt(x[0]).replace(/^/gm,'  ')+'\n';if(x[1])o+='\n'+x[1].replace(/^/gm,'    ')+'\n'}});
+   d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n* '+h2txt(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2txt(x[0]).replace(/^/gm,'  ')+'\n';if(x[1])o+='\n'+x[1].replace(/^/gm,'    ')+'\n'}const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='  Bron: '+bt+'\n'});
    if(d.s.code)o+='\nCodevoorbeeld:\n'+d.s.code.replace(/^/gm,'    ')+'\n'}
   return o;
  }
  let o='<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>'+esc(titel)+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#111}h1{font-size:30px}h2{margin-top:36px;border-bottom:2px solid #ddd;padding-bottom:4px}h3{font-size:17px;margin:22px 0 6px}.nv{color:#8a4a17;font-size:14px}pre{background:#f3f4f6;padding:12px 14px;border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;background:#f3f4f6;padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}.uitleg{border-left:3px solid #ddd;padding-left:12px}@media print{h2{break-before:page}h2:first-of-type{break-before:auto}pre{white-space:pre-wrap}}</style></head><body><h1>'+esc(titel)+'</h1>';
  for(const d of data){o+='<h2>'+esc(d.naam)+'</h2><div class="nv">'+d.s.nv+'</div>';
-  d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='<h3>'+p+'</h3>';if(x)o+='<div class="uitleg">'+x[0]+(x[1]?'<pre><code>'+esc(x[1])+'</code></pre>':'')+'</div>'});
+  d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='<h3>'+p+'</h3>';if(x)o+='<div class="uitleg">'+x[0]+(x[1]?'<pre><code>'+esc(x[1])+'</code></pre>':'')+'</div>';const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='<p style="font-size:13px;color:#666">Bron: '+esc(bt)+'</p>'});
   if(d.s.code)o+='<h3>Codevoorbeeld</h3><pre><code>'+esc(d.s.code)+'</code></pre>'}
  return o+'</body></html>';
 }
