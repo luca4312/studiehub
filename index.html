@@ -2552,12 +2552,17 @@ addEventListener('resize',()=>document.querySelectorAll('.codewrap textarea').fo
 const isCodeTa=t=>t&&t.tagName==='TEXTAREA'&&(t.id==='ed'||t.classList.contains('code'));
 new MutationObserver(()=>{for(const t of document.querySelectorAll('textarea#ed,textarea.code'))if(!t.dataset.hl)enhance(t)}).observe(document.body,{childList:true,subtree:true});
 const PAREN={'(':')','[':']','{':'}','"':'"',"'":"'"};
-function indent(t,out){const v=t.value,s=t.selectionStart,e=t.selectionEnd;
+// vervangt tekst via de browser (zodat Ctrl+Z blijft werken), anders via setRangeText
+function vervang(t,s,e,txt){const want=t.value.slice(0,s)+txt+t.value.slice(e);t.focus({preventScroll:true});t.setSelectionRange(s,e);try{if(s!==e||txt)document.execCommand(txt?'insertText':'delete',false,txt)}catch(x){}if(t.value!==want){t.value=want;t.setSelectionRange(s+txt.length,s+txt.length);t.dispatchEvent(new Event('input',{bubbles:true}))}}
+function indent(t,out){const v=t.value,s=t.selectionStart;let e=t.selectionEnd;
  if(s===e&&!out){zet(t,s,e,'    ',s+4);return}
- const a=v.lastIndexOf('\n',s-1)+1,blok=v.slice(a,e);
- const nw=out?blok.replace(/^( {1,4}|\t)/gm,''):blok.replace(/^/gm,'    ');
- t.setRangeText(nw,a,e,'select');t.dispatchEvent(new Event('input',{bubbles:true}))}
-function zet(t,s,e,txt,caret){t.setRangeText(txt,s,e,'end');t.selectionStart=t.selectionEnd=caret;t.dispatchEvent(new Event('input',{bubbles:true}))}
+ const a=v.lastIndexOf('\n',s-1)+1;
+ if(s===e){const m=/^( {1,4}|\t)/.exec(v.slice(a));if(!m)return;const n=m[0].length;vervang(t,a,a+n,'');t.selectionStart=t.selectionEnd=Math.max(a,s-n);return}
+ if(v[e-1]==='\n'&&e-1>=s)e--;
+ const blok=v.slice(a,e),nw=out?blok.replace(/^( {1,4}|\t)/gm,''):blok.replace(/^/gm,'    ');
+ if(nw===blok)return;
+ vervang(t,a,e,nw);t.setSelectionRange(a,a+nw.length)}
+function zet(t,s,e,txt,caret){vervang(t,s,e,txt);t.selectionStart=t.selectionEnd=caret}
 document.addEventListener('keydown',e=>{
  const t=e.target;if(!isCodeTa(t)||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
  if(e.key==='Escape'){t._esc=1;return}
