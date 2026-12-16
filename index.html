@@ -1849,7 +1849,7 @@ $('reset').onclick=()=>{
  $('foutinfo').textContent='Je voortgang van '+P.naam+' is gewist.';
 };
 document.addEventListener('keydown',e=>{
- if(view!=='kaarten'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
+ if(view!=='kaarten'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,a,summary'))return;
  const inBtn=e.target.closest('button');
  if(e.key===' '||e.key==='Enter'){if(inBtn)return;e.preventDefault();flip()}
  else if(e.key==='w'||e.key==='W')rate(true);
@@ -2560,7 +2560,9 @@ function indent(t,out){const v=t.value,s=t.selectionStart,e=t.selectionEnd;
 function zet(t,s,e,txt,caret){t.setRangeText(txt,s,e,'end');t.selectionStart=t.selectionEnd=caret;t.dispatchEvent(new Event('input',{bubbles:true}))}
 document.addEventListener('keydown',e=>{
  const t=e.target;if(!isCodeTa(t)||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
- if(e.key==='Tab'){e.preventDefault();indent(t,e.shiftKey);return}
+ if(e.key==='Escape'){t._esc=1;return}
+ if(e.key==='Tab'){if(t._esc){t._esc=0;return}e.preventDefault();indent(t,e.shiftKey);return}
+ t._esc=0;
  const s=t.selectionStart,en=t.selectionEnd,v=t.value,next=v[en]||'',prev=v[s-1]||'';
  if(PAREN[e.key]){
   const q=e.key==='"'||e.key==="'";
@@ -2679,7 +2681,7 @@ document.addEventListener('keydown',e=>{
  const box=view==='quiz'?$('qbox'):view==='mix'?$('mbox'):null;if(!box)return;
  const n='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
  if(n>=0&&e.key.length===1){const o=box.querySelectorAll('.opt')[n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
- if(e.key==='Enter'&&!e.target.closest('button,a')){const nx=view==='quiz'?$('volg'):$('mnext');if(nx&&!nx.hidden){e.preventDefault();nx.click()}}
+ if(e.key==='Enter'&&!e.target.closest('button,a,summary,details')){if(view==='mix'&&mq[mi]&&mq[mi].p==null)return;const nx=view==='quiz'?$('volg'):$('mnext');if(nx&&!nx.hidden){e.preventDefault();nx.click()}}
 });
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
