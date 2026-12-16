@@ -1520,11 +1520,13 @@ h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;
 .kern{color:var(--mag);font-weight:700}
 .instel{position:relative}.instel>summary{list-style:none;cursor:pointer}.instel>summary::-webkit-details-marker{display:none}
 .instelpan{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 28px -12px rgba(0,0,0,.4);min-width:230px}
-#minibar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(0,0,0,.45);display:flex;align-items:center;gap:8px;padding:6px 10px}
-#minibar[hidden]{display:none}
+#minibar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(0,0,0,.45);transform:translateY(-105%);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),opacity .2s ease,visibility 0s linear .25s}
+#minibar.on{transform:none;opacity:1;visibility:visible;transition:transform .25s cubic-bezier(.2,.7,.3,1),opacity .2s ease}
+#minibar .mbin{display:flex;align-items:center;gap:8px;padding:4px 0}
+@media (prefers-reduced-motion:reduce){#minibar,#minibar.on{transition:none}}
 #minibar nav{display:flex!important;flex-wrap:nowrap!important;gap:4px;overflow-x:auto!important;flex:1;min-width:0;scrollbar-width:none;margin:0!important;padding:0!important;background:none!important;border:0!important}
 #minibar nav::-webkit-scrollbar{display:none}
-#minibar a{flex:0 0 auto;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;letter-spacing:normal;text-transform:none}
+#minibar a{flex:0 0 auto;padding:8px 12px;box-sizing:border-box;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;letter-spacing:normal;text-transform:none}
 #minibar a[hidden]{display:none}
 #minibar a[aria-current]{background:var(--mag);color:var(--on-mag)}
 #minitimer{font-weight:700;font-variant-numeric:tabular-nums;color:var(--brown);white-space:nowrap;font-size:14.5px}
@@ -1532,7 +1534,7 @@ h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;
 html{scroll-padding-top:64px}
 .chipsknop{white-space:nowrap}
 #inhoud>.chips{margin-bottom:18px}
-@media (max-width:600px){nav#nav{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;max-width:100%}nav#nav a{flex:0 0 auto!important}nav#nav::-webkit-scrollbar{display:none}}
+@media (max-width:600px){nav#nav{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start!important;scrollbar-width:none;max-width:100%}nav#nav a{flex:0 0 auto!important}nav#nav::-webkit-scrollbar{display:none}}
 .chips.dicht{display:none}
 .stats .meerknop{background:none;border:0;padding:0 0 0 8px;color:var(--mag);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline}
 .stats.dicht .soorten,.stats.dicht .extra{display:none}
@@ -1594,7 +1596,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
   </nav>
  </div>
 </header>
-<div id="minibar" hidden><nav aria-label="Snelmenu"></nav><span id="minitimer"></span></div>
+<div id="minibar"><div class="mbin"><nav aria-label="Snelmenu"></nav><span id="minitimer"></span></div></div>
 
 <main class="band">
  <div class="wrap">
@@ -2635,9 +2637,30 @@ function route(){
 function miniTimer(){const m=$('minitimer');if(!m)return;if(view==='toets'&&ex&&!ex.done){const left=ex.eind?ex.eind-Date.now():null;m.textContent='Vraag '+(ex.i+1)+'/'+ex.items.length+(left!=null?' · '+Math.max(0,Math.floor(left/60000))+':'+String(Math.max(0,Math.floor(left/1000)%60)).padStart(2,'0'):'');m.classList.toggle('laag',left!=null&&left<120000)}else{m.textContent='';m.classList.remove('laag')}}
 function miniNav(){$('minibar').querySelector('nav').innerHTML=$('nav').innerHTML;for(const a of $('minibar').querySelectorAll('a'))a.removeAttribute('id')}
 miniNav();
-function miniScroll(){const c=$('minibar').querySelector('a[aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-60}
-new IntersectionObserver(es=>{for(const e of es){$('minibar').hidden=e.isIntersecting||e.boundingClientRect.top>0;miniScroll()}}).observe($('nav'));
-$('minibar').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>{const m=document.querySelector('main');if(m.getBoundingClientRect().top<0)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-56})},0)});
+function miniScroll(){const c=$('minibar').querySelector('a[aria-current]');if(!c)return;const n=c.parentNode;if(c.offsetLeft<n.scrollLeft||c.offsetLeft+c.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=c.offsetLeft-40}
+// snelmenu: zelfde plek en maat als de tabs in de kop, schuift vloeiend in
+function miniSync(){
+ const nav=$('nav'),mb=$('minibar'),inn=mb.querySelector('.mbin'),mn=inn.querySelector('nav');
+ const wr=nav.parentElement.getBoundingClientRect();
+ inn.style.marginLeft=Math.max(8,wr.left)+'px';inn.style.marginRight=Math.max(8,innerWidth-wr.right)+'px';
+ mn.style.gap='0px';mn.scrollLeft=0;
+ const src=[...nav.querySelectorAll('a')],dst=[...mn.querySelectorAll('a')];
+ for(const [i,a] of src.entries()){const d=dst[i];if(!d)continue;const c=getComputedStyle(a);for(const k of ['paddingLeft','paddingRight','fontSize','fontFamily','fontWeight','letterSpacing','textTransform'])d.style[k]=c[k];d.style.borderRadius=c.borderRadius==='0px'?'8px':c.borderRadius;d.style.marginLeft='0px';d.style.width=''}
+ const vis=src.map((a,i)=>[a,dst[i]]).filter(([a,d])=>d&&!a.hidden&&a.offsetParent);
+ if(!vis.length)return;
+ const row=vis[0][0].getBoundingClientRect().top,een=vis.every(([a])=>Math.abs(a.getBoundingClientRect().top-row)<4);
+ const ml=inn.getBoundingClientRect().left;let prev=null;
+ for(const [a,d] of vis){const r=a.getBoundingClientRect();d.style.width=r.width+'px';
+  if(een)d.style.marginLeft=Math.max(0,prev==null?r.left-ml:r.left-prev)+'px';else if(prev!=null)d.style.marginLeft='4px';
+  prev=r.right}
+ const f=vis[0][0].getBoundingClientRect().left;if(een&&f<ml)mn.scrollLeft=ml-f;
+}
+let miniOn=false,miniRaf=0;
+function miniCheck(){miniRaf=0;const on=$('nav').getBoundingClientRect().top<0;if(on===miniOn)return;miniOn=on;if(on){miniSync();miniScroll()}$('minibar').classList.toggle('on',on);$('minibar').setAttribute('aria-hidden',!on)}
+addEventListener('scroll',()=>{if(!miniRaf)miniRaf=requestAnimationFrame(miniCheck)},{passive:true});
+addEventListener('resize',()=>{if(miniOn)miniSync()});
+miniCheck();
+$('minibar').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>{const m=document.querySelector('main');if(m.getBoundingClientRect().top<0)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-$('minibar').offsetHeight-8})},0)});
 try{if(localStorage.getItem('ictjou-intro'))$('sub').hidden=true;else localStorage.setItem('ictjou-intro','1')}catch(e){}
 $('stats').addEventListener('click',e=>{if(e.target.id!=='statsknop')return;statsOpen=!statsOpen;try{localStorage.setItem('ictjou-stats-open',statsOpen?'1':'0')}catch(x){}stats()});
 $('chipsknop').onclick=()=>{$('chips').classList.toggle('dicht');chips()};
