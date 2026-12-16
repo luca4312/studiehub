@@ -2000,7 +2000,7 @@ function sqlRun(S,stmt,check){
  catch(e){return {err:e.message}}
  finally{db.close()}
 }
-const table=r=>!r.cols.length?'<p style="font-size:15px">Geen resultaat (0 rijen).</p>':'<div class="scroll"><table><tr>'+r.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+r.rows.slice(0,25).map(v=>'<tr>'+v.map(x=>'<td>'+esc(x??'NULL')+'</td>').join('')+'</tr>').join('')+'</table></div>'+(r.rows.length>25?'<small>… en nog '+(r.rows.length-25)+' rijen ('+r.rows.length+' in totaal)</small>':'<small>'+r.rows.length+' rij(en)</small>');
+const table=r=>!r.cols||!r.cols.length?'<p style="font-size:15px">Geen resultaat (0 rijen).</p>':'<div class="scroll"><table><tr>'+r.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+r.rows.slice(0,25).map(v=>'<tr>'+v.map(x=>'<td>'+esc(x??'NULL')+'</td>').join('')+'</tr>').join('')+'</table></div>'+(r.rows.length>25?'<small>… en nog '+(r.rows.length-25)+' rijen ('+r.rows.length+' in totaal)</small>':'<small>'+r.rows.length+' rij(en)</small>');
 const key=v=>JSON.stringify(v.map(x=>typeof x==='number'?Math.round(x*1e6)/1e6:x));
 
 let checkBusy=false,checkPid=null;
@@ -2018,7 +2018,7 @@ async function checkInner(onlyRun,cx){
   let S;try{S=await sqlLib()}catch(e){say(bad('De SQL-module kon niet laden. Check je internetverbinding en probeer opnieuw.'));return}
   const u=sqlRun(S,code,null);
   if(u.err){say(bad('Foutmelding van de database: <code>'+esc(u.err)+'</code>'));return}
-  if(onlyRun){const v=o.check?sqlRun(S,code,o.check):u;say('<h3 style="margin-top:14px">'+(o.check?'Tabel na jouw query':'Resultaat')+'</h3>'+table(v));return}
+  if(onlyRun){const v=o.check?sqlRun(S,code,o.check):u;if(v.err){say(bad('Foutmelding van de database: <code>'+esc(v.err)+'</code>'));return}say('<h3 style="margin-top:14px">'+(o.check?'Tabel na jouw query':'Resultaat')+'</h3>'+table(v));return}
   const mine=o.check?sqlRun(S,code,o.check):u,exp=sqlRun(S,o.model,o.check);
   if(mine.err){say(bad(esc(mine.err)));return}
   const a=mine.rows.map(key),b=exp.rows.map(key);if(!o.order){a.sort();b.sort()}
@@ -2241,7 +2241,7 @@ function pickNew(L,cur,isDone){
  if(L.length<2)return 0;
  let c=L.map((x,i)=>i).filter(i=>i!==cur&&!isDone(L[i]));
  if(!c.length)c=L.map((x,i)=>i).filter(i=>i!==cur);
- return wmix(c,i=>L[i].k||L[i].id||IDS.k[L[i].i])[0];
+ return wmix(c,i=>{const x=L[i];return Array.isArray(x.k)?IDS.k[x.i]:(x.k||x.id)})[0];
 }
 $('vernieuw').onclick=()=>{
  if(view==='kaarten'){deck=null;nextCard()}
@@ -2437,20 +2437,20 @@ function maakExport(fmt,scope){
   let o='# '+titel+'\n';
   for(const d of data){o+='\n## '+d.naam+'\n\n_'+d.s.nv+'_\n';
    d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n### '+h2md(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2md(x[0])+'\n';if(x[1])o+='\n```\n'+x[1]+'\n```\n'}const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='\n_Bron: '+bt+'_\n'});
-   if(d.s.code)o+='\n**Codevoorbeeld**\n\n```\n'+d.s.code+'\n```\n'}
+   if(d.s.code){o+='\n**Codevoorbeeld**\n\n```\n'+d.s.code+'\n```\n';const bt=bronTxt(d.s.bc);if(bt)o+='\n_Bron: '+bt+'_\n'}}
   return o;
  }
  if(fmt==='txt'){
   let o=titel+'\n'+'='.repeat(titel.length)+'\n';
   for(const d of data){o+='\n\n'+d.naam.toUpperCase()+' ('+d.s.nv+')\n'+'-'.repeat(d.naam.length)+'\n';
    d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='\n* '+h2txt(p).replace(/\n+/g,' ')+'\n';if(x){o+='\n'+h2txt(x[0]).replace(/^/gm,'  ')+'\n';if(x[1])o+='\n'+x[1].replace(/^/gm,'    ')+'\n'}const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='  Bron: '+bt+'\n'});
-   if(d.s.code)o+='\nCodevoorbeeld:\n'+d.s.code.replace(/^/gm,'    ')+'\n'}
+   if(d.s.code){o+='\nCodevoorbeeld:\n'+d.s.code.replace(/^/gm,'    ')+'\n';const bt=bronTxt(d.s.bc);if(bt)o+='  Bron: '+bt+'\n'}}
   return o;
  }
  let o='<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>'+esc(titel)+'</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#111}h1{font-size:30px}h2{margin-top:36px;border-bottom:2px solid #ddd;padding-bottom:4px}h3{font-size:17px;margin:22px 0 6px}.nv{color:#8a4a17;font-size:14px}pre{background:#f3f4f6;padding:12px 14px;border-radius:8px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;background:#f3f4f6;padding:1px 4px;border-radius:4px}pre code{background:none;padding:0}.uitleg{border-left:3px solid #ddd;padding-left:12px}@media print{h2{break-before:page}h2:first-of-type{break-before:auto}pre{white-space:pre-wrap}}</style></head><body><h1>'+esc(titel)+'</h1>';
  for(const d of data){o+='<h2>'+esc(d.naam)+'</h2><div class="nv">'+d.s.nv+'</div>';
   d.s.p.forEach((p,i)=>{const x=d.s.x&&d.s.x[i];o+='<h3>'+p+'</h3>';if(x)o+='<div class="uitleg">'+x[0]+(x[1]?'<pre><code>'+esc(x[1])+'</code></pre>':'')+'</div>';const bt=bronTxt(d.s.b&&d.s.b[i]);if(bt)o+='<p style="font-size:13px;color:#666">Bron: '+esc(bt)+'</p>'});
-  if(d.s.code)o+='<h3>Codevoorbeeld</h3><pre><code>'+esc(d.s.code)+'</code></pre>'}
+  if(d.s.code){o+='<h3>Codevoorbeeld</h3><pre><code>'+esc(d.s.code)+'</code></pre>';const bt=bronTxt(d.s.bc);if(bt)o+='<p style="font-size:13px;color:#666">Bron: '+esc(bt)+'</p>'}}
  return o+'</body></html>';
 }
 function exNaam(fmt,scope){return ('samenvatting-'+P.naam+(scope==='alles'?'':'-'+T[sumk])).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'')+'.'+fmt}
