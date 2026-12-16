@@ -2228,7 +2228,8 @@ $('mnieuw').onclick=startMix;
 // ---------- knop nieuwe vragen ----------
 const VLAB={gesprek:'Nieuwe gespreksvraag',kaarten:'Kaarten opnieuw schudden',quiz:'Nieuwe quizronde',typen:'Nieuwe opdracht',open:'Nieuwe open vraag',mix:'Nieuwe mix-ronde'};
 function vinfo(changed){
- $('vbar').classList.toggle('hide',view==='samenvatting'||view==='toets');
+ $('vbar').classList.toggle('hide',view==='toets');
+ $('vernieuw').classList.toggle('hide',view==='samenvatting');$('vinfo').classList.toggle('hide',view==='samenvatting');
  $('vbar').classList.toggle('vbar-on',!!changed);
  const n=st.on.length,all=Object.keys(T).length;
  $('vinfo').textContent=(changed?'Onderwerpen aangepast. ':'')+(n===all?'Vragen uit alle onderwerpen.':'Vragen uit '+n+' van '+all+' onderwerpen.')+' Klik op de knop voor nieuwe vragen.';
@@ -2641,7 +2642,7 @@ function route(){
  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
  for(const a of [...$('nav').children,...$('minibar').querySelectorAll('a')]){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- miniTimer();if(typeof miniScroll==='function')miniScroll();
+ miniTimer();if(typeof miniScroll==='function'){miniScroll();navScroll()}
  if(view==='quiz'&&!qs.length&&Q.length)startQuiz(false);
  if(view==='mix'&&!mq.length)startMix();
  if(view==='toets')drawX();
@@ -2653,6 +2654,7 @@ function route(){
 function miniTimer(){const m=$('minitimer');if(!m)return;if(view==='toets'&&ex&&!ex.done){const left=ex.eind?ex.eind-Date.now():null;m.textContent='Vraag '+(ex.i+1)+'/'+ex.items.length+(left!=null?' · '+Math.max(0,Math.floor(left/60000))+':'+String(Math.max(0,Math.floor(left/1000)%60)).padStart(2,'0'):'');m.classList.toggle('laag',left!=null&&left<120000)}else{m.textContent='';m.classList.remove('laag')}}
 function miniNav(){$('minibar').querySelector('nav').innerHTML=$('nav').innerHTML;for(const a of $('minibar').querySelectorAll('a'))a.removeAttribute('id')}
 miniNav();
+function navScroll(){const c=$('nav').querySelector('a[aria-current]');if(!c)return;const n=$('nav');if(n.scrollWidth>n.clientWidth&&(c.offsetLeft<n.scrollLeft||c.offsetLeft+c.offsetWidth>n.scrollLeft+n.clientWidth))n.scrollLeft=c.offsetLeft-40}
 function miniScroll(){const c=$('minibar').querySelector('a[aria-current]');if(!c)return;const n=c.parentNode;if(c.offsetLeft<n.scrollLeft||c.offsetLeft+c.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=c.offsetLeft-40}
 // snelmenu: zelfde plek en maat als de tabs in de kop, schuift vloeiend in
 function miniSync(){
@@ -2672,11 +2674,14 @@ function miniSync(){
  const f=vis[0][0].getBoundingClientRect().left;if(een&&f<ml)mn.scrollLeft=ml-f;
 }
 let miniOn=false,miniRaf=0;
-function miniCheck(){miniRaf=0;const on=$('nav').getBoundingClientRect().top<0;if(on===miniOn)return;miniOn=on;if(on){miniSync();miniScroll()}$('minibar').classList.toggle('on',on);$('minibar').setAttribute('aria-hidden',!on)}
+function miniCheck(){miniRaf=0;const nv=$('nav'),r=nv.getBoundingClientRect(),vast=getComputedStyle(nv).position==='sticky'&&r.top<=1&&document.querySelector('main').getBoundingClientRect().top<r.bottom;const on=r.top<0||vast;if(on===miniOn)return;miniOn=on;if(on){miniSync();miniScroll()}$('minibar').classList.toggle('on',on);$('minibar').setAttribute('aria-hidden',!on)}
 addEventListener('scroll',()=>{if(!miniRaf)miniRaf=requestAnimationFrame(miniCheck)},{passive:true});
 addEventListener('resize',()=>{if(miniOn)miniSync()});
 miniCheck();
-$('minibar').addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(()=>{const m=document.querySelector('main');if(m.getBoundingClientRect().top<0)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-$('minibar').offsetHeight-8})},0)});
+$('minibar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
+ const m=document.querySelector('main'),below=m.getBoundingClientRect().top<0;
+ if(location.hash!==a.getAttribute('href')){history.pushState(null,'',a.getAttribute('href'));route()}
+ if(below)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-$('minibar').offsetHeight-8})});
 try{if(localStorage.getItem('ictjou-intro'))$('sub').hidden=true;else localStorage.setItem('ictjou-intro','1')}catch(e){}
 $('stats').addEventListener('click',e=>{if(e.target.id!=='statsknop')return;statsOpen=!statsOpen;try{localStorage.setItem('ictjou-stats-open',statsOpen?'1':'0')}catch(x){}stats()});
 $('chipsknop').onclick=()=>{$('chips').classList.toggle('dicht');chips()};
