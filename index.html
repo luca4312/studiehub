@@ -1518,6 +1518,18 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
 .kern{color:var(--mag);font-weight:700}
+.stappen{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;counter-reset:stap}
+.stappen li{counter-increment:stap;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px}
+.stappen label{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:start;cursor:pointer}
+.stappen label::before{content:counter(stap);font-weight:700;color:var(--brown);min-width:1.4em;text-align:right;grid-column:1;grid-row:1}
+.stappen input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--mag);grid-column:2}
+.stappen .st{grid-column:3}.stappen .st small{display:block;color:var(--soft);font-size:14.5px;margin-top:3px;line-height:1.5}
+.stappen li.klaar .st>b{text-decoration:line-through;color:var(--soft)}
+.lesdoel{margin:6px 0 0;padding-left:20px}.lesdoel li{margin:3px 0}
+.lesbalk{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;margin:6px 0 2px}.lesbalk s{display:block;height:100%;background:var(--ok);text-decoration:none}
+.lessel{display:none;margin:0 0 14px;font-weight:600}.lessel select{width:100%;margin-top:6px}
+@media (max-width:900px){#lesnav{display:none!important}.lessel{display:block}#lesniv{flex-wrap:nowrap;overflow-x:auto}#lesniv .b{flex:0 0 auto;padding-inline:14px}}
+#lesnav button.af b::after{content:" ✓";color:var(--ok)}
 .bron{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--soft)}.bron>span{font-weight:700;color:var(--brown)}.bron a{color:inherit}
 .instel{position:relative}.instel>summary{list-style:none;cursor:pointer}.instel>summary::-webkit-details-marker{display:none}
 .instelpan{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 28px -12px rgba(0,0,0,.4);min-width:230px}
@@ -1596,6 +1608,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    <a href="#mix">Mix</a>
    <a href="#toets">Oefentoets</a>
    <a href="#gesprek" id="navgesprek" hidden>Gesprek</a>
+   <a href="#lessen" id="navlessen">Lessen</a>
    <a href="#samenvatting">Samenvatting</a>
   </nav>
  </div>
@@ -1691,6 +1704,11 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    </div>
   </section>
 
+  <section id="v-lessen" class="hide">
+   <div class="row seg" id="lesniv" aria-label="Kies niveau" style="margin-bottom:16px"></div>
+   <label class="lessel">Les <select id="lessel" aria-label="Kies een les"></select></label>
+   <div class="sumgrid"><nav class="sumnav" id="lesnav" aria-label="Lessen"></nav><div id="lesbox"></div></div>
+  </section>
   <section id="v-samenvatting" class="hide">
    <div class="sumzoek" role="search">
     <input type="search" id="sumq" placeholder="Zoek in de hele samenvatting: begrippen, uitleg, voorbeelden, code…" aria-label="Zoek in de hele samenvatting" autocomplete="off" spellcheck="false">
@@ -1765,7 +1783,7 @@ function loadPeriod(p){
  $('leeg').classList.toggle('hide',!empty);$('inhoud').classList.toggle('hide',empty);
  $('sub').textContent=P.naam+(P.vak?' · '+P.vak:'')+'. Oefen met flashcards, test jezelf met de quiz en open vragen, typ zelf Python en SQL, doe een mix-ronde of oefentoets, en lees de samenvattingen terug. Je voortgang blijft bewaard in deze browser.';
  $('perioden').innerHTML=PIDS.filter(x=>PER[x]).map(x=>'<button class="b '+(x===pid?'':'alt')+'" data-p="'+x+'" aria-pressed="'+(x===pid)+'">'+esc(PER[x].naam)+'<span class="pct" data-pct="'+x+'"></span></button>').join('');
- deck=null;qs=[];ti=rStart('t');oi=rStart('o');gi=rStart('g');mq=[];ex=null;clearInterval(extimer);clearInterval(gTimer);$('navgesprek').hidden=!P.GESPREK;{const g=document.querySelector('#minibar a[href="#gesprek"]');if(g)g.hidden=!P.GESPREK}
+ lesk=null;lesniv=null;deck=null;qs=[];ti=rStart('t');oi=rStart('o');gi=rStart('g');mq=[];ex=null;clearInterval(extimer);clearInterval(gTimer);$('navgesprek').hidden=!P.GESPREK;$('navlessen').hidden=!(P.LES&&P.LES.length);{const l=document.querySelector('#minibar a[href="#lessen"]');if(l)l.hidden=$('navlessen').hidden}{const g=document.querySelector('#minibar a[href="#gesprek"]');if(g)g.hidden=!P.GESPREK}
  chips();stats();renderTopics();
  if(!empty){nextCard();drawT();drawO()}
  route();
@@ -1843,7 +1861,7 @@ $('reset').onclick=()=>{
  const b=$('reset');
  if(!resetArm){b.textContent='Zeker weten? Klik nog een keer';b.classList.remove('alt');b.style.background='var(--bad)';b.style.color='var(--on-bad)';resetArm=setTimeout(()=>{resetArm=null;b.textContent='Voortgang wissen';b.classList.add('alt');b.style.background='';b.style.color=''},4000);return}
  clearTimeout(resetArm);resetArm=null;b.textContent='Voortgang wissen';b.classList.add('alt');b.style.background='';b.style.color='';
- st.known={};st.wrong={};st.qok={};st.best=0;st.typed={};st.code={};st.kv={};st.kvt={};st.gs={};st.mbest=null;st.toetsen=[];st._orph={};save();
+ st.known={};st.wrong={};st.qok={};st.best=0;st.typed={};st.code={};st.kv={};st.kvt={};st.gs={};st.mbest=null;st.toetsen=[];st.ls={};st._orph={};save();
  try{localStorage.removeItem(exKey())}catch(e){}
  deck=null;stats();nextCard();drawT();drawO();if(P.GESPREK)drawG();
  $('foutinfo').textContent='Je voortgang van '+P.naam+' is gewist.';
@@ -2228,7 +2246,7 @@ $('mnieuw').onclick=startMix;
 // ---------- knop nieuwe vragen ----------
 const VLAB={gesprek:'Nieuwe gespreksvraag',kaarten:'Kaarten opnieuw schudden',quiz:'Nieuwe quizronde',typen:'Nieuwe opdracht',open:'Nieuwe open vraag',mix:'Nieuwe mix-ronde'};
 function vinfo(changed){
- $('vbar').classList.toggle('hide',view==='toets');
+ $('vbar').classList.toggle('hide',view==='toets'||view==='lessen');
  $('vernieuw').classList.toggle('hide',view==='samenvatting');$('vinfo').classList.toggle('hide',view==='samenvatting');
  $('vbar').classList.toggle('vbar-on',!!changed);
  const n=st.on.length,all=Object.keys(T).length;
@@ -2637,9 +2655,9 @@ $('gbox').addEventListener('click',e=>{
  const r=e.target.closest('.rate');
  if(r){st.gs[g.id]=+r.dataset.r;save();stats();gi=(gi+1)%L.length;drawG();toTop('gbox')}
 });
-const VIEWS=['kaarten','quiz','typen','open','mix','toets','gesprek','samenvatting'];
+const VIEWS=['kaarten','quiz','typen','open','mix','toets','gesprek','lessen','samenvatting'];
 function route(){
- const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';
+ const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';if(view==='lessen'&&!(P.LES&&P.LES.length))view='kaarten';
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
  for(const a of [...$('nav').children,...$('minibar').querySelectorAll('a')]){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  miniTimer();if(typeof miniScroll==='function'){miniScroll();navScroll()}
@@ -2647,7 +2665,8 @@ function route(){
  if(view==='mix'&&!mq.length)startMix();
  if(view==='toets')drawX();
  if(view==='gesprek')drawG();
- $('chips').classList.toggle('hide',view==='toets');$('chipsknop').classList.toggle('hide',view==='toets');
+ if(view==='lessen')drawL();
+ $('chips').classList.toggle('hide',view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',view==='toets'||view==='lessen');
  vinfo($('vbar').classList.contains('vbar-on'));
 }
 // compacte kop, snelmenu, sneltoetsen
@@ -2693,6 +2712,38 @@ document.addEventListener('keydown',e=>{
  if(n>=0&&e.key.length===1){const o=box.querySelectorAll('.opt')[n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
  if(e.key==='Enter'&&!e.target.closest('button,a,summary,details')){if(view==='mix'&&mq[mi]&&mq[mi].p==null)return;const nx=view==='quiz'?$('volg'):$('mnext');if(nx&&!nx.hidden){e.preventDefault();nx.click()}}
 });
+// ---------- lessen: stappenplan per les ----------
+let lesk=null,lesniv=null;
+const lesDone=l=>((st.ls||{})[l.id]||[]).filter(i=>i<l.stappen.length).length;
+function drawL(){
+ const L=P.LES||[];if(!L.length){$('lesbox').innerHTML='';return}
+ if(!lesk||!L.find(l=>l.id===lesk))lesk=st.lesk&&L.find(l=>l.id===st.lesk)?st.lesk:L[0].id;
+ const cur=L.find(l=>l.id===lesk);const nivs=[...new Set(L.map(l=>l.niveau))];
+ if(!lesniv||!nivs.includes(lesniv))lesniv=cur.niveau;
+ $('lesniv').innerHTML=nivs.map(n=>'<button class="b'+(n===lesniv?'':' alt')+'" data-n="'+esc(n)+'" aria-pressed="'+(n===lesniv)+'">'+esc(n)+'</button>').join('');
+ const vis=L.filter(l=>l.niveau===lesniv);
+ $('lesnav').innerHTML=vis.map(l=>{const d=lesDone(l);return '<button data-l="'+l.id+'" aria-current="'+(l.id===lesk)+'" class="'+(l.stappen.length&&d===l.stappen.length?'af':'')+'"><b>'+esc(l.nr+' '+l.soort)+'</b><small>'+esc(l.onderwerp)+(d?' · '+d+'/'+l.stappen.length:'')+'</small></button>'}).join('');
+ const l=cur.niveau===lesniv?cur:vis[0];if(l!==cur){lesk=l.id}
+ $('lessel').innerHTML=vis.map(x=>{const d=lesDone(x);return '<option value="'+x.id+'"'+(x.id===l.id?' selected':'')+'>'+esc(x.nr+' '+x.soort+' · '+x.onderwerp)+(d?' ('+d+'/'+x.stappen.length+')':'')+'</option>'}).join('');
+ const done=new Set((st.ls||{})[l.id]||[]),n=l.stappen.length,d=lesDone(l),i0=L.indexOf(l);
+ const bron={titel:l.titel,module:l.niveau,kop:'',positie:'',zin:l.zin,url:l.url};
+ $('lesbox').innerHTML='<article class="sumtopic"><span class="nv">'+esc(l.niveau)+' · '+esc(l.soort)+'</span><h2>'+esc(l.titel)+'</h2>'+(l.onderwerp?'<p class="lead" style="margin-top:4px">'+qt(l.onderwerp)+'</p>':'')+
+  (l.doelen.length?'<h3 style="margin-top:18px">Na deze les kun je</h3><ul class="lesdoel">'+l.doelen.map(x=>'<li>'+qt(x)+'</li>').join('')+'</ul>':'')+
+  '<h3 style="margin-top:20px">Stappenplan</h3><div class="lesbalk" role="progressbar" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+d+'"><s style="width:'+(n?d/n*100:0)+'%"></s></div><small style="color:var(--soft)">'+d+' van '+n+' stappen gedaan</small>'+
+  '<ol class="stappen">'+l.stappen.map((x,i)=>'<li class="'+(done.has(i)?'klaar':'')+'"><label><input type="checkbox" data-s="'+i+'"'+(done.has(i)?' checked':'')+'><span class="st"><b>'+qt(x.t)+'</b>'+(x.d?'<small>'+qt(x.d)+'</small>':'')+'</span></label></li>').join('')+'</ol>'+
+  (l.klaar?'<div class="uitleg ok" style="margin-top:14px"><b>Klaar als:</b> '+qt(l.klaar)+'</div>':'')+
+  (l.topics.length?'<h3 style="margin-top:20px">Oefen deze stof</h3>'+l.topics.map(k=>'<div class="row" style="margin-top:8px;align-items:center"><b style="min-width:180px">'+esc(T[k])+'</b><button class="b alt" data-oef="quiz" data-k="'+k+'">Quiz</button><button class="b alt" data-oef="kaarten" data-k="'+k+'">Flashcards</button><button class="b alt" data-oef="samenvatting" data-k="'+k+'">Samenvatting</button></div>').join(''):'')+
+  '<div style="margin-top:16px">'+(function(){const sv=P.BRON;P.BRON={_l:bron};const h=bronHtml(['_l']);P.BRON=sv;return h})()+'</div>'+
+  '<div class="row" style="justify-content:space-between;margin-top:18px">'+(i0>0?'<button class="b alt" data-l="'+L[i0-1].id+'">← '+esc(L[i0-1].nr+' '+L[i0-1].soort)+'</button>':'<span></span>')+(i0<L.length-1?'<button class="b" data-l="'+L[i0+1].id+'">'+esc(L[i0+1].nr+' '+L[i0+1].soort)+' →</button>':'')+'</div></article>';
+}
+$('lesniv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lesniv=b.dataset.n;const f=(P.LES||[]).find(l=>l.niveau===lesniv);if(f){lesk=f.id;st.lesk=lesk;save()}drawL()});
+function lesKies(id){const l=(P.LES||[]).find(x=>x.id===id);if(!l)return;lesk=id;lesniv=l.niveau;st.lesk=id;save();drawL();toTop('lesbox');if(matchMedia('(max-width:900px)').matches)$('lesbox').scrollIntoView({behavior:'smooth',block:'start'})}
+$('lessel').addEventListener('change',e=>lesKies(e.target.value));
+$('lesnav').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)lesKies(b.dataset.l)});
+$('lesbox').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b){lesKies(b.dataset.l);return}
+ const o=e.target.closest('button[data-oef]');if(o){st.on=[o.dataset.k];save();chips();deck=null;qs=[];mq=[];if(o.dataset.oef==='samenvatting')sumk=o.dataset.k;renderTopics();nextCard();ti=rStart('t');drawT();oi=rStart('o');drawO();location.hash='#'+o.dataset.oef;if(o.dataset.oef==='quiz')startQuiz(false);vinfo(true)}});
+$('lesbox').addEventListener('change',e=>{const c=e.target.closest('input[data-s]');if(!c)return;st.ls=st.ls||{};const a=new Set(st.ls[lesk]||[]),i=+c.dataset.s;if(c.checked)a.add(i);else a.delete(i);st.ls[lesk]=[...a].sort((x,y)=>x-y);save();
+ const scroll=scrollY;drawL();window.scrollTo(0,scroll);const nc=$('lesbox').querySelector('input[data-s="'+i+'"]');if(nc)nc.focus({preventScroll:true})});
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
 }
