@@ -1636,6 +1636,8 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
   <div class="row" id="vbar" style="margin:-6px 0 22px"><button class="b alt chipsknop" id="chipsknop" aria-expanded="false" aria-controls="chips"></button><button class="b mag" id="vernieuw">Nieuwe vragen</button><span id="vinfo" style="font-size:15px;color:var(--soft)"></span></div>
 
   <section id="v-kaarten">
+   <div class="row seg" id="fcmode" aria-label="Soort kaarten" style="margin-bottom:12px"><button class="b" data-m="onderwerp" aria-pressed="true">Per onderwerp</button><button class="b alt" data-m="begrip" aria-pressed="false">Begrippen per projectfase</button></div>
+   <div class="chips hide" id="fasechips" aria-label="Kies projectfasen" style="margin-bottom:16px"></div>
    <div class="grid">
     <div>
      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Kaart omdraaien"></div>
@@ -1754,6 +1756,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
 
 <script src="p1.js"></script>
 <script src="p2.js"></script>
+<script src="begrippen.js"></script>
 <script>
 {
 const PIDS=['p1','p2'];
@@ -1851,20 +1854,34 @@ function stats(){
   '<div class="extra">'+(st.best?'Beste quizscore '+st.best+'/10':'Nog geen quizronde gedaan')+(Object.keys(st.wrong).length?' · '+Object.keys(st.wrong).length+' quizvragen om te herhalen':'')+((st.toetsen||[]).length?' · '+st.toetsen.length+' oefentoets(en) gemaakt':'')+'</div></div>':'';
  for(const el of document.querySelectorAll('#perioden [data-pct]')){const x=el.dataset.pct;let s=x===pid?st:null;if(!s)try{s=JSON.parse(localStorage.getItem(keyOf(x)))}catch(e){}const w=voortgang(x,s);el.textContent=w&&w.tot?w.pct+'%':''}
  $('bars').innerHTML=Object.entries(T).map(([k,v])=>{const all=CARDS.filter(c=>c[0]===k);const n=all.filter(c=>st.known[CARDS.indexOf(c)]).length;return all.length?'<div><small><span>'+esc(v)+'</span><span>'+n+'/'+all.length+'</span></small><i><s style="width:'+(n/all.length*100)+'%"></s></i></div>':''}).join('');
+ if(typeof isB==='function'&&isB())$('bars').innerHTML=FASEN.map(f=>{const L=BG.filter(b=>b.fase===f),n=L.filter(b=>bk[b.id]).length;return '<div><small><span>'+esc(f)+'</span><span>'+n+'/'+L.length+'</span></small><i><s style="width:'+(n/L.length*100)+'%"></s></i></div>'}).join('');
  $('foutinfo').textContent=Object.keys(st.wrong).length?Object.keys(st.wrong).length+' vragen staan klaar om opnieuw te oefenen.':'Nog geen fouten opgeslagen. Mooi zo!';
 }
 
 // flashcards
 let deck=null,cur=null,open=false;
 function build(){
+ if(isB()){const idx=BG.map((b,i)=>i).filter(i=>fon.includes(BG[i].fase));deck=[...mix(idx.filter(i=>!bk[BG[i].id])),...mix(idx.filter(i=>bk[BG[i].id]))];return}
  const idx=CARDS.map((c,i)=>i).filter(i=>st.on.includes(CARDS[i][0]));
  deck=[...wmix(idx.filter(i=>!st.known[i]),i=>IDS.c[i]),...wmix(idx.filter(i=>st.known[i]),i=>IDS.c[i])];
 }
 const toTop=id=>{const el=$(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)window.scrollTo({top:r.top+scrollY-80})};
 const finePtr=()=>matchMedia('(pointer:fine)').matches;
 let cardShown=0;
+const BG=window.BEGRIPPEN||[],FASEN=[...new Set(BG.map(b=>b.fase))];
+const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+let fcMode=lsJ('ictjou-fcmode','onderwerp'),bk=lsJ('ictjou-begrippen',{}),fon=lsJ('ictjou-fasen-on',FASEN);
+if(!BG.length)fcMode='onderwerp';fon=fon.filter(f=>FASEN.includes(f));if(!fon.length)fon=FASEN.slice();
+const isB=()=>fcMode==='begrip'&&BG.length;
+const bSave=()=>{try{localStorage.setItem('ictjou-begrippen',JSON.stringify(bk));localStorage.setItem('ictjou-fasen-on',JSON.stringify(fon));localStorage.setItem('ictjou-fcmode',JSON.stringify(fcMode))}catch(e){}};
+function faseChips(){$('fasechips').innerHTML='<button data-f="__all" aria-pressed="'+(fon.length===FASEN.length)+'">Alle fasen</button>'+FASEN.map(f=>{const L=BG.filter(b=>b.fase===f),k=L.filter(b=>bk[b.id]).length;return '<button data-f="'+esc(f)+'" aria-pressed="'+fon.includes(f)+'">'+esc(f)+' <small>'+k+'/'+L.length+'</small></button>'}).join('')}
+function fcModeUI(){for(const b of $('fcmode').children){const on=b.dataset.m===(isB()?'begrip':'onderwerp');b.setAttribute('aria-pressed',on);b.classList.toggle('alt',!on)}
+ $('fcmode').classList.toggle('hide',!BG.length);$('fasechips').classList.toggle('hide',!isB());if(isB())faseChips();
+ const kv=view==='kaarten'&&isB();$('chips').classList.toggle('hide',kv||view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',kv||view==='toets'||view==='lessen')}
 function nextCard(){if(!deck||!deck.length)build();cur=deck.shift();open=false;cardShown=Date.now();drawCard()}
 function drawCard(){
+ if(isB()){const b=BG[cur];if(!b){$('fc').innerHTML='<p>Geen begrippen voor deze selectie.</p>';return}
+  $('fc').innerHTML='<span class="tag">'+esc(b.fase)+(b.groep?' › '+esc(b.groep):'')+' · '+b.p.toUpperCase()+(bk[b.id]?' · gekend':'')+'</span><div class="q">'+b.voor+'</div>'+(open?'<div class="a">'+b.achter+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';return}
  const c=CARDS[cur];if(!c){$('fc').innerHTML='<p>Geen kaarten voor deze selectie.</p>';return}
  $('fc').innerHTML='<span class="tag">'+esc(T[c[0]])+(wOf(IDS.c[cur])===3?' · kern':'')+(st.known[cur]?' · gekend':'')+'</span><div class="q">'+c[1]+'</div>'+(open?'<div class="a">'+c[2]+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';
 }
@@ -1872,8 +1889,9 @@ const flip=()=>{open=!open;drawCard()};
 $('fc').addEventListener('click',flip);
 function rate(ok){
  if(cur==null||Date.now()-cardShown<350)return;
- if(ok)st.known[cur]=1;else{delete st.known[cur];deck.splice(Math.min(3,deck.length),0,cur)}
- save();stats();nextCard();
+ if(isB()){const id=BG[cur].id;if(ok)bk[id]=1;else{delete bk[id];deck.splice(Math.min(3,deck.length),0,cur)}bSave();faseChips();stats();nextCard()}
+ else{if(ok)st.known[cur]=1;else{delete st.known[cur];deck.splice(Math.min(3,deck.length),0,cur)}
+ save();stats();nextCard();}
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#weetik,#nogniet'))$('fc').focus({preventScroll:true});
 }
 $('weetik').onclick=()=>rate(true);
@@ -2689,7 +2707,7 @@ function route(){
  if(view==='toets')drawX();
  if(view==='gesprek')drawG();
  if(view==='lessen')drawL();
- $('chips').classList.toggle('hide',view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',view==='toets'||view==='lessen');
+ $('chips').classList.toggle('hide',view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',view==='toets'||view==='lessen');fcModeUI();
  vinfo($('vbar').classList.contains('vbar-on'));
 }
 // compacte kop, snelmenu, sneltoetsen
@@ -2805,6 +2823,10 @@ $('meekies').onclick=()=>$('meefile').click();
 $('meein').addEventListener('input',()=>{delete $('meein').dataset.f});
 $('meeimp').onclick=()=>meeImport($('meein').dataset.f||$('meein').value);
 $('meeundo').onclick=()=>{let bk=null;try{bk=JSON.parse(localStorage.getItem('ictjou-backup'))}catch(e){}const d=bk&&bk.data;if(!d){meeMsg('Er is geen reserve.');return}meeZet(d)};
+$('fcmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcMode=b.dataset.m;bSave();deck=null;fcModeUI();stats();nextCard()});
+$('fasechips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+ if(f==='__all'){fon=FASEN.slice()}else if(fon.length===FASEN.length)fon=[f];else{fon=fon.includes(f)?fon.filter(x=>x!==f):[...fon,f];if(!fon.length)fon=[f]}
+ bSave();faseChips();deck=null;nextCard()});
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
 }
