@@ -1518,6 +1518,10 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
 .kern{color:var(--mag);font-weight:700}
+.meeback{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.meeback[hidden]{display:none}
+.meebox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.meebox h3{margin:16px 0 8px}.meebox textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
 .stappen{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px;counter-reset:stap}
 .stappen li{counter-increment:stap;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px}
 .stappen label{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:start;cursor:pointer}
@@ -1595,6 +1599,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    <details class="instel"><summary class="b alt" aria-label="Thema en modus">⚙ Weergave</summary><div class="instelpan">
    <label class="skin">Thema <select id="skin"><option value="kaart">Kaart (standaard)</option><option value="zakelijk">Zakelijk</option><option value="minimaal">Minimaal</option><option value="nacht">Teal</option><option value="krant">Krant</option><option value="terminal">Terminal</option><option value="notitieboek">Notitieboek</option><option value="bento">Bento</option><option value="studio">Studio</option><option value="focus">Focus</option></select></label>
    <label class="skin">Modus <select id="modus"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select></label>
+   <button class="b alt" type="button" data-mee>Voortgang meenemen</button>
    </div></details>
   </div>
   <h1>Studiehub ICT</h1>
@@ -1639,7 +1644,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
      <h3>Hoe ver ben je?</h3>
      <p class="lead" style="font-size:15px">Kaarten die je kent schuiven naar achteren. Kaarten die je nog niet kent komen snel terug. Zo oefen je wat je nog lastig vindt.</p>
      <div class="bars" id="bars"></div>
-     <button class="b alt" id="reset" style="margin-top:12px" title="Wist alle voortgang van deze periode">Voortgang wissen</button>
+     <div class="row" style="margin-top:12px"><button class="b alt" id="reset" title="Wist alle voortgang van deze periode">Voortgang wissen</button><button class="b alt" type="button" data-mee>Voortgang meenemen</button></div>
     </aside>
    </div>
   </section>
@@ -1727,6 +1732,19 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
   </div>
  </div>
 </main>
+<div id="mee" class="meeback" hidden><div class="meebox" role="dialog" aria-modal="true" aria-labelledby="meetitel">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 id="meetitel" style="margin:0">Voortgang meenemen</h2><button class="b alt" id="meesluit" aria-label="Sluiten">✕</button></div>
+ <p style="font-size:15px">Je voortgang staat alleen in deze browser. Zet hem over naar een andere browser of een ander apparaat met een bestand of een code. Het gaat om alle periodes, je afgevinkte stappen, een onafgemaakte toets en je thema.</p>
+ <h3>1. Uit deze browser halen</h3>
+ <div class="row"><button class="b" id="meedl">Download bestand</button><button class="b alt" id="meecode">Kopieer code</button></div>
+ <textarea id="meeuit" class="hide" readonly aria-label="Je voortgangscode" spellcheck="false"></textarea>
+ <h3 style="margin-top:18px">2. In de andere browser zetten</h3>
+ <p style="font-size:14.5px;color:var(--soft);margin:0 0 8px">Open daar de Studiehub, klik op Voortgang meenemen, en kies het bestand of plak de code.</p>
+ <div class="row"><button class="b alt" type="button" id="meekies">Kies bestand</button><input type="file" id="meefile" accept=".json,.txt,application/json,text/plain" hidden></div>
+ <textarea id="meein" aria-label="Plak hier je code" placeholder="…of plak hier je code (begint met SH1.)" spellcheck="false" style="margin-top:8px"></textarea>
+ <div class="row" style="margin-top:8px"><button class="b mag" id="meeimp">Zet voortgang terug</button><button class="b alt hide" id="meeundo">Vorige voortgang terugzetten</button></div>
+ <p id="meemsg" role="status" style="font-size:15px;margin-top:10px"></p>
+</div></div>
 <footer class="band"><div class="wrap">Periode 1 (niveau 1 t/m 4) en periode 2 (niveau 1 t/m 3) zijn gemaakt op basis van het Brightspace-materiaal en de projecten in je repository. De SQL-opdrachten gebruiken de Platenbak-database (periode 1) en de Componentuitleen-database (periode 2). Python en SQL draaien echt in je browser. Twijfel je ergens over? Check je aantekeningen of vraag het je docent.</div></footer>
 
 <script src="p1.js"></script>
@@ -2744,6 +2762,44 @@ $('lesbox').addEventListener('click',e=>{const b=e.target.closest('button[data-l
  const o=e.target.closest('button[data-oef]');if(o){st.on=[o.dataset.k];save();chips();deck=null;qs=[];mq=[];if(o.dataset.oef==='samenvatting')sumk=o.dataset.k;renderTopics();nextCard();ti=rStart('t');drawT();oi=rStart('o');drawO();location.hash='#'+o.dataset.oef;if(o.dataset.oef==='quiz')startQuiz(false);vinfo(true)}});
 $('lesbox').addEventListener('change',e=>{const c=e.target.closest('input[data-s]');if(!c)return;st.ls=st.ls||{};const a=new Set(st.ls[lesk]||[]),i=+c.dataset.s;if(c.checked)a.add(i);else a.delete(i);st.ls[lesk]=[...a].sort((x,y)=>x-y);save();
  const scroll=scrollY;drawL();window.scrollTo(0,scroll);const nc=$('lesbox').querySelector('input[data-s="'+i+'"]');if(nc)nc.focus({preventScroll:true})});
+// ---------- voortgang meenemen (export/import) ----------
+const MEEX=k=>k.startsWith('ictjou-')&&k!=='ictjou-backup';
+function meeData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MEEX(k))d[k]=localStorage.getItem(k)}return {app:'studiehub',v:1,datum:new Date().toISOString(),data:d}}
+const b64e=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+const meeCode=()=>'SH1.'+b64e(JSON.stringify(meeData()));
+function meeLees(txt){txt=String(txt||'').trim();let o=null;
+ try{o=JSON.parse(txt.startsWith('SH1.')?b64d(txt.slice(4).replace(/\s+/g,'')):txt)}catch(e){return null}
+ if(!o||o.app!=='studiehub'||typeof o.data!=='object')return null;
+ const d={};for(const [k,v] of Object.entries(o.data))if(MEEX(k)&&typeof v==='string')d[k]=v;return Object.keys(d).length?d:null}
+const meeMsg=t=>{$('meemsg').textContent=t};
+let meeArm=null;
+function meeZet(d){
+ try{localStorage.setItem('ictjou-backup',JSON.stringify(meeData()))}catch(e){}
+ const weg=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MEEX(k))weg.push(k)}weg.forEach(k=>localStorage.removeItem(k));
+ for(const [k,v] of Object.entries(d))localStorage.setItem(k,v);
+ meeMsg('Gelukt! De pagina laadt opnieuw met je voortgang.');setTimeout(()=>location.reload(),900)}
+function meeImport(txt){const d=meeLees(txt);if(!d){meeMsg('Dit is geen geldige Studiehub-voortgang. Kopieer de hele code (begint met SH1.) of kies het bestand opnieuw.');return}
+ const b=$('meeimp');
+ if(!meeArm){meeArm=d;b.textContent='Zeker? Je huidige voortgang hier wordt vervangen';b.style.background='var(--bad)';b.style.color='var(--on-bad)';meeMsg('Klik nog een keer om te bevestigen. Je huidige voortgang wordt eerst als reserve bewaard.');setTimeout(()=>{meeArm=null;b.textContent='Zet voortgang terug';b.style.background='';b.style.color=''},6000);return}
+ meeArm=null;meeZet(d)}
+function meeOpen(){const m=$('mee');m.hidden=false;meeMsg('');$('meeuit').classList.add('hide');$('meein').value='';
+ let bk=null;try{bk=localStorage.getItem('ictjou-backup')}catch(e){}$('meeundo').classList.toggle('hide',!bk);
+ const d=document.querySelector('.instel[open]');if(d)d.open=false;$('meesluit').focus()}
+const meeDicht=()=>{$('mee').hidden=true};
+document.addEventListener('click',e=>{if(e.target.closest('[data-mee]')){e.preventDefault();meeOpen()}});
+$('meesluit').onclick=meeDicht;$('mee').addEventListener('click',e=>{if(e.target===$('mee'))meeDicht()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mee').hidden)meeDicht()});
+$('meedl').onclick=async()=>{const naam='studiehub-voortgang-'+new Date().toISOString().slice(0,10)+'.json',data=JSON.stringify(meeData());
+ if(DL){try{await DL.save({filename:naam,data});meeMsg('Opgeslagen: '+naam);return}catch(e){if(e&&e.code==='declined'){meeMsg('Download geannuleerd.');return}}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=naam;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);meeMsg('Download gestart: '+naam+'. Gebeurt er niets? Gebruik Kopieer code.')}catch(e){meeMsg('Downloaden lukt hier niet. Gebruik Kopieer code.')}};
+$('meecode').onclick=async()=>{const c=meeCode(),t=$('meeuit');t.value=c;t.classList.remove('hide');
+ if(await kopieer(c))meeMsg('Code gekopieerd ('+Math.round(c.length/1024)+' kB). Plak hem in de andere browser.');else{t.focus();t.select();meeMsg('Kopiëren lukte niet vanzelf. De code staat geselecteerd: druk Ctrl+C (of Cmd+C).')}};
+$('meefile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{$('meein').value=t.length>4000?'(bestand '+f.name+' gekozen)':t;$('meein').dataset.f=t;meeImport(t)});e.target.value=''};
+$('meekies').onclick=()=>$('meefile').click();
+$('meein').addEventListener('input',()=>{delete $('meein').dataset.f});
+$('meeimp').onclick=()=>meeImport($('meein').dataset.f||$('meein').value);
+$('meeundo').onclick=()=>{let bk=null;try{bk=JSON.parse(localStorage.getItem('ictjou-backup'))}catch(e){}const d=bk&&bk.data;if(!d){meeMsg('Er is geen reserve.');return}meeZet(d)};
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
 }
