@@ -1545,7 +1545,12 @@ h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;
 #minibar nav::-webkit-scrollbar{display:none}
 #minibar a{flex:0 0 auto;padding:8px 12px;box-sizing:border-box;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600;white-space:nowrap;letter-spacing:normal;text-transform:none}
 #minibar a[hidden],nav#nav a[hidden]{display:none!important}
-.instel{margin-left:auto}
+.kopknoppen{margin-left:auto;gap:8px;flex-wrap:nowrap}.kopknoppen{align-items:center}
+.kopknoppen .kb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line);color:var(--ink);font:600 15px/1 inherit;font-family:inherit;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:40px;box-sizing:border-box;letter-spacing:normal;text-transform:none}
+.kopknoppen .kb:hover{background:var(--card)}
+.kopknoppen .kb,.kopknoppen summary.kb{font-size:15px!important;font-weight:600!important;padding:10px 14px!important;min-height:40px!important;line-height:1!important}
+:root[data-skin=studio] .kopknoppen{flex-wrap:wrap}
+@media (max-width:430px){.kopknoppen .kb,.kopknoppen summary.kb{padding:9px 10px!important;font-size:14px!important}}
 .instelpan{max-width:calc(100vw - 24px)}
 :root[data-skin=minimaal] #minibar a[aria-current]{box-shadow:0 0 0 7px var(--mag)}
 #minibar a[aria-current]{background:var(--mag);color:var(--on-mag)}
@@ -1596,11 +1601,11 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
  <div class="wrap">
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <div class="row" id="perioden" aria-label="Kies periode"></div>
-   <details class="instel"><summary class="b alt" aria-label="Thema en modus">⚙ Weergave</summary><div class="instelpan">
+   <div class="row kopknoppen"><button class="kb" type="button" data-mee>⇄ Voortgang meenemen</button>
+   <details class="instel"><summary class="kb" aria-label="Thema en modus">⚙ Weergave</summary><div class="instelpan">
    <label class="skin">Thema <select id="skin"><option value="kaart">Kaart (standaard)</option><option value="zakelijk">Zakelijk</option><option value="minimaal">Minimaal</option><option value="nacht">Teal</option><option value="krant">Krant</option><option value="terminal">Terminal</option><option value="notitieboek">Notitieboek</option><option value="bento">Bento</option><option value="studio">Studio</option><option value="focus">Focus</option></select></label>
    <label class="skin">Modus <select id="modus"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select></label>
-   <button class="b alt" type="button" data-mee>Voortgang meenemen</button>
-   </div></details>
+   </div></details></div>
   </div>
   <h1>Studiehub ICT</h1>
   <p class="lead" id="sub"></p>
