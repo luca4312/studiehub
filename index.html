@@ -1518,6 +1518,14 @@ button.b:disabled{opacity:.4;cursor:default}
 .qtask .qline{display:block;margin:0 0 6px}
 h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--line) 60%,var(--card));font-weight:600}
 .kern{color:var(--mag);font-weight:700}
+.fc .q.begrip{font-size:clamp(28px,4vw,40px);line-height:1.15}
+.bvb{margin-top:10px;font-size:.92em;color:var(--soft)}
+.bfase{margin:22px 0 8px}.bfase h2{margin:0 0 4px}
+.bgroep{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--brown)}
+.blist{display:grid;gap:8px}
+.bitem{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:4px 16px;align-items:baseline}
+.bitem>b{font-size:17px}.bitem .bdef{line-height:1.5}.bitem .bk{color:var(--ok);font-size:13px;margin-left:6px}
+@media (max-width:600px){.bitem{grid-template-columns:1fr}}
 .meeback{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
 .meeback[hidden]{display:none}
 .meebox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:560px;width:100%;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
@@ -1618,6 +1626,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    <a href="#mix">Mix</a>
    <a href="#toets">Oefentoets</a>
    <a href="#gesprek" id="navgesprek" hidden>Gesprek</a>
+   <a href="#begrippen" id="navbegrippen">Begrippen</a>
    <a href="#lessen" id="navlessen">Lessen</a>
    <a href="#samenvatting">Samenvatting</a>
   </nav>
@@ -1716,6 +1725,11 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    </div>
   </section>
 
+  <section id="v-begrippen" class="hide">
+   <div class="row sumzoek" style="margin-bottom:12px;align-items:center"><input type="search" id="bzoek" placeholder="Zoek een begrip…" aria-label="Zoek een begrip"><button class="b alt" id="boefen">Oefen als flashcards</button></div>
+   <div class="chips" id="bfasen" aria-label="Kies projectfase" style="margin-bottom:16px"></div>
+   <div id="blijst"></div>
+  </section>
   <section id="v-lessen" class="hide">
    <div class="row seg" id="lesniv" aria-label="Kies niveau" style="margin-bottom:16px"></div>
    <label class="lessel">Les <select id="lessel" aria-label="Kies een les"></select></label>
@@ -1872,16 +1886,17 @@ const BG=window.BEGRIPPEN||[],FASEN=[...new Set(BG.map(b=>b.fase))];
 const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let fcMode=lsJ('ictjou-fcmode','onderwerp'),bk=lsJ('ictjou-begrippen',{}),fon=lsJ('ictjou-fasen-on',FASEN);
 if(!BG.length)fcMode='onderwerp';fon=fon.filter(f=>FASEN.includes(f));if(!fon.length)fon=FASEN.slice();
+const bDef=b=>(b.def||b.achter)+(b.vb?'<div class="bvb">Voorbeeld: '+(/[<>=();]|SELECT|def |print/.test(b.vb)?'<code>'+esc(b.vb)+'</code>':esc(b.vb))+'</div>':'');
 const isB=()=>fcMode==='begrip'&&BG.length;
 const bSave=()=>{try{localStorage.setItem('ictjou-begrippen',JSON.stringify(bk));localStorage.setItem('ictjou-fasen-on',JSON.stringify(fon));localStorage.setItem('ictjou-fcmode',JSON.stringify(fcMode))}catch(e){}};
 function faseChips(){$('fasechips').innerHTML='<button data-f="__all" aria-pressed="'+(fon.length===FASEN.length)+'">Alle fasen</button>'+FASEN.map(f=>{const L=BG.filter(b=>b.fase===f),k=L.filter(b=>bk[b.id]).length;return '<button data-f="'+esc(f)+'" aria-pressed="'+fon.includes(f)+'">'+esc(f)+' <small>'+k+'/'+L.length+'</small></button>'}).join('')}
 function fcModeUI(){for(const b of $('fcmode').children){const on=b.dataset.m===(isB()?'begrip':'onderwerp');b.setAttribute('aria-pressed',on);b.classList.toggle('alt',!on)}
  $('fcmode').classList.toggle('hide',!BG.length);$('fasechips').classList.toggle('hide',!isB());if(isB())faseChips();
- const kv=view==='kaarten'&&isB();$('chips').classList.toggle('hide',kv||view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',kv||view==='toets'||view==='lessen')}
+ const kv=view==='kaarten'&&isB();const nb=view==='toets'||view==='lessen'||view==='begrippen';$('chips').classList.toggle('hide',kv||nb);$('chipsknop').classList.toggle('hide',kv||nb);$('vbar').classList.toggle('hide',nb);$('navbegrippen').hidden=!BG.length}
 function nextCard(){if(!deck||!deck.length)build();cur=deck.shift();open=false;cardShown=Date.now();drawCard()}
 function drawCard(){
  if(isB()){const b=BG[cur];if(!b){$('fc').innerHTML='<p>Geen begrippen voor deze selectie.</p>';return}
-  $('fc').innerHTML='<span class="tag">'+esc(b.fase)+(b.groep?' › '+esc(b.groep):'')+' · '+b.p.toUpperCase()+(bk[b.id]?' · gekend':'')+'</span><div class="q">'+b.voor+'</div>'+(open?'<div class="a">'+b.achter+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';return}
+  $('fc').innerHTML='<span class="tag">'+esc(b.fase)+(b.groep?' › '+esc(b.groep):'')+' · '+b.p.toUpperCase()+(bk[b.id]?' · gekend':'')+'</span><div class="q begrip"><b>'+esc(b.term)+'</b></div>'+(open?'<div class="a">'+bDef(b)+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';return}
  const c=CARDS[cur];if(!c){$('fc').innerHTML='<p>Geen kaarten voor deze selectie.</p>';return}
  $('fc').innerHTML='<span class="tag">'+esc(T[c[0]])+(wOf(IDS.c[cur])===3?' · kern':'')+(st.known[cur]?' · gekend':'')+'</span><div class="q">'+c[1]+'</div>'+(open?'<div class="a">'+c[2]+'</div>':'')+'<span class="hint">'+(open?'Wist je het? Kies hieronder.':(finePtr()?'Klik of druk op spatie om het antwoord te zien.':'Tik om het antwoord te zien.'))+'</span>';
 }
@@ -2287,7 +2302,7 @@ $('mnieuw').onclick=startMix;
 // ---------- knop nieuwe vragen ----------
 const VLAB={gesprek:'Nieuwe gespreksvraag',kaarten:'Kaarten opnieuw schudden',quiz:'Nieuwe quizronde',typen:'Nieuwe opdracht',open:'Nieuwe open vraag',mix:'Nieuwe mix-ronde'};
 function vinfo(changed){
- $('vbar').classList.toggle('hide',view==='toets'||view==='lessen');
+ $('vbar').classList.toggle('hide',view==='toets'||view==='lessen'||view==='begrippen');
  $('vernieuw').classList.toggle('hide',view==='samenvatting');$('vinfo').classList.toggle('hide',view==='samenvatting');
  $('vbar').classList.toggle('vbar-on',!!changed);
  const n=st.on.length,all=Object.keys(T).length;
@@ -2696,7 +2711,7 @@ $('gbox').addEventListener('click',e=>{
  const r=e.target.closest('.rate');
  if(r){st.gs[g.id]=+r.dataset.r;save();stats();gi=(gi+1)%L.length;drawG();toTop('gbox')}
 });
-const VIEWS=['kaarten','quiz','typen','open','mix','toets','gesprek','lessen','samenvatting'];
+const VIEWS=['kaarten','quiz','typen','open','mix','toets','gesprek','begrippen','lessen','samenvatting'];
 function route(){
  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';if(view==='lessen'&&!(P.LES&&P.LES.length))view='kaarten';
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
@@ -2707,6 +2722,7 @@ function route(){
  if(view==='toets')drawX();
  if(view==='gesprek')drawG();
  if(view==='lessen')drawL();
+ if(view==='begrippen')drawB();
  $('chips').classList.toggle('hide',view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',view==='toets'||view==='lessen');fcModeUI();
  vinfo($('vbar').classList.contains('vbar-on'));
 }
@@ -2827,6 +2843,17 @@ $('fcmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('fasechips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
  if(f==='__all'){fon=FASEN.slice()}else if(fon.length===FASEN.length)fon=[f];else{fon=fon.includes(f)?fon.filter(x=>x!==f):[...fon,f];if(!fon.length)fon=[f]}
  bSave();faseChips();deck=null;nextCard()});
+// ---------- begrippenlijst ----------
+let bTabOn=null,bQ='';
+function drawB(){if(!bTabOn)bTabOn=FASEN.slice();
+ $('bfasen').innerHTML='<button data-f="__all" aria-pressed="'+(bTabOn.length===FASEN.length)+'">Alle fasen</button>'+FASEN.map(f=>'<button data-f="'+esc(f)+'" aria-pressed="'+bTabOn.includes(f)+'">'+esc(f)+'</button>').join('');
+ const q=bQ.trim().toLowerCase();let n=0;
+ $('blijst').innerHTML=FASEN.filter(f=>bTabOn.includes(f)).map(f=>{const L=BG.filter(b=>b.fase===f&&(!q||(b.term+' '+(b.def||'')+' '+b.groep).toLowerCase().includes(q)));if(!L.length)return '';n+=L.length;let g=null;
+  return '<section class="bfase"><h2>'+esc(f)+' <small style="font-size:15px;color:var(--soft)">'+L.length+'</small></h2>'+L.map(b=>{const kop=b.groep!==g?(g=b.groep,b.groep?'<div class="bgroep">'+esc(b.groep)+'</div>':''):'';return kop+'<div class="bitem"><b>'+esc(b.term)+(bk[b.id]?'<span class="bk" title="Gekend">✓</span>':'')+'</b><div class="bdef">'+bDef(b)+'</div></div>'}).join('')+'</section>'}).join('')||'<p>Geen begrippen gevonden.</p>';
+}
+$('bfasen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='__all')bTabOn=FASEN.slice();else if(bTabOn.length===FASEN.length)bTabOn=[f];else{bTabOn=bTabOn.includes(f)?bTabOn.filter(x=>x!==f):[...bTabOn,f];if(!bTabOn.length)bTabOn=[f]}drawB()});
+$('bzoek').addEventListener('input',e=>{bQ=e.target.value;drawB()});
+$('boefen').onclick=()=>{fcMode='begrip';fon=(bTabOn||FASEN).slice();bSave();deck=null;location.hash='#kaarten';fcModeUI();stats();nextCard()};
 window.addEventListener('hashchange',route);
 loadPeriod(PER[pid]?pid:'p1');
 }
