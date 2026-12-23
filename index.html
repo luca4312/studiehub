@@ -1829,7 +1829,7 @@ function loadPeriod(p){
  route();
 }
 $('perioden').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.p===pid)return;if(ex&&ex.checking){alertMsg('Even wachten: je toets wordt nagekeken.');return}if(ex&&!ex.done)saveEx();loadPeriod(b.dataset.p)});
-function alertMsg(t){let m=document.getElementById('topmsg');if(!m){m=document.createElement('div');m.id='topmsg';m.setAttribute('role','status');m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 16px;border-radius:10px;z-index:50;font-size:15px;max-width:90vw';document.body.appendChild(m)}m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},3500)}
+function alertMsg(t,ms){let m=document.getElementById('topmsg');if(!m){m=document.createElement('div');m.id='topmsg';m.setAttribute('role','status');m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--land);padding:10px 16px;border-radius:10px;z-index:50;font-size:15px;max-width:90vw';document.body.appendChild(m)}m.textContent=t;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},ms||3500)}
 
 // chips
 function chips(){
@@ -2089,7 +2089,7 @@ async function checkInner(onlyRun,cx){
  if(!code.trim()){say(bad('Typ eerst je code in het vak.'));return}
  if(o.s==='sql'){
   say('<p class="lead">SQL wordt geladen…</p>');
-  let S;try{S=await sqlLib()}catch(e){say(bad('De SQL-module kon niet laden. Check je internetverbinding en probeer opnieuw.'));return}
+  let S;try{S=await sqlLib()}catch(e){say(bad('De SQL-module kon niet laden. Check je internetverbinding en probeer opnieuw.'));return null}
   const u=sqlRun(S,code,null);
   if(u.err){say(bad('Foutmelding van de database: <code>'+esc(u.err)+'</code>'));return}
   if(onlyRun){const v=o.check?sqlRun(S,code,o.check):u;if(v.err){say(bad('Foutmelding van de database: <code>'+esc(v.err)+'</code>'));return}say('<h3 style="margin-top:14px">'+(o.check?'Tabel na jouw query':'Resultaat')+'</h3>'+table(v));return}
@@ -2105,12 +2105,13 @@ async function checkInner(onlyRun,cx){
   return !msg;
  }
  say('<p class="lead">Python wordt geladen… (de eerste keer kan dit tien seconden of langer duren)</p>');
- try{await worker()}catch(e){say(bad('Python kon niet laden. Check je internetverbinding en probeer opnieuw.'));return}
+ try{await worker()}catch(e){say(bad('Python kon niet laden. Check je internetverbinding en probeer opnieuw.'));return null}
  say('<p class="lead">Je code wordt getest…</p>');
  const tests=o.tests&&o.tests.length?o.tests:[{in:[],out:null}];
  const out=[];let ok=true;
  for(let n=0;n<tests.length;n++){
   const t=tests[n],r=await runPy(code,t.in,n===0?o.check:'',o.pre);
+  if(/laden duurde te lang/.test(r.err)){say(bad(esc(r.err)));return null}
   const got=norm(r.out),want=t.out==null?null:norm(t.out);
   const pas=!r.err&&(want==null||got===want);ok=ok&&pas;
   const stop=/stopt niet/.test(r.err);
@@ -2374,7 +2375,7 @@ function drawX(){
  '<label class="row" style="margin-top:14px;gap:8px;font-size:15px"><input type="checkbox" id="xtijd" checked style="width:18px;height:18px"> Met tijdslimiet</label>'+
  '<div class="row" style="margin-top:18px"><button class="b mag" id="xstart">Start de toets</button></div>';
  $('xside').innerHTML='<h3>Zo werkt het</h3><p style="font-size:15px">Je kunt heen en weer tussen de vragen en je antwoorden aanpassen tot je inlevert. Python en SQL worden bij het inleveren automatisch nagekeken. Open vragen beoordeel je daarna zelf met het voorbeeldantwoord.</p>'+
- '<h3 style="margin-top:14px">Eerdere uitslagen</h3>'+(hist.length?'<ul class="mlist">'+hist.map(h=>'<li><b>'+esc(h.naam)+'</b>: '+fmt(h.score)+'/'+h.max+' ('+Math.round(h.score/h.max*100)+'%) · <small>'+esc(h.datum)+'</small></li>').join('')+'</ul>':'<p style="font-size:15px;color:var(--soft)">Nog geen toetsen gemaakt.</p>');
+ '<h3 style="margin-top:14px">Eerdere uitslagen</h3>'+(hist.length?'<ul class="mlist">'+hist.map(h=>'<li><b>'+esc(h.naam)+'</b>: '+fmt(h.score)+'/'+h.max+' ('+Math.round(h.score/h.max*100)+'%)'+(h.open?' · '+(+h.open)+' open vraag/vragen niet beoordeeld':'')+' · <small>'+esc(h.datum)+'</small></li>').join('')+'</ul>':'<p style="font-size:15px;color:var(--soft)">Nog geen toetsen gemaakt.</p>');
 }
 function segPick(id,attr,b){for(const x of $(id).children){x.setAttribute('aria-pressed',x===b);x.classList.toggle('alt',x!==b)}}
 function startExam(){
@@ -2406,8 +2407,16 @@ function vraagInleveren(target){
  const open=ex.items.filter(y=>!xAnswered(y)).length;
  $(target).innerHTML='<div class="uitleg" style="margin-top:12px"><b>Toets inleveren?</b> '+(open?open+' vraag/vragen zijn nog niet beantwoord. ':'')+'Daarna kun je niets meer aanpassen.<div class="row" style="margin-top:10px"><button class="b mag" id="xja">Ja, inleveren</button><button class="b alt" id="xnee">Nog niet</button></div></div>';
 }
+// Python of SQL kon niet laden (bijv. geen internet): niet als fout rekenen, maar de toets openhouden
+function uitstel(){
+ ex.done=false;ex.checking=false;ex.nogeens=true;
+ if(ex.eind)ex.eind=Math.max(ex.eind,Date.now()+5*60000);
+ saveEx();if(ex.eind)extimer=setInterval(tick,1000);
+ if(view==='toets')drawX();
+ alertMsg('Python of SQL kon niet laden. Je antwoorden zijn bewaard. Check je internet en lever opnieuw in.',9000);
+}
 async function inleveren(){
- clearInterval(extimer);ex.done=true;ex.checking=true;clearEx();const E=ex;
+ clearInterval(extimer);ex.done=true;ex.checking=true;
  const N=ex.items.length;
  for(const x of ex.items){
   if(x.s==='mc'){x.p=x.ans===Q[x.i].a?1:0;if(x.p){st.qok[x.i]=1;delete st.wrong[x.i]}else if(x.ans!=null){st.wrong[x.i]=1;delete st.qok[x.i]}}
@@ -2420,19 +2429,19 @@ async function inleveren(){
   $('xbox').innerHTML='<h2>Toets wordt nagekeken…</h2><p class="lead">Code-opdracht '+(n+1)+' van '+code.length+' wordt uitgevoerd. De eerste keer Python laden kan even duren.</p>';
   if(!xAnswered(x)){x.out=bad('Niet beantwoord.');continue}
   const div=document.createElement('div');
-  try{const ok=await check(false,{o:x.o,ed:{value:x.ans},res:div,force:true});x.p=ok?1:0}catch(e){x.p=0}
+  try{const ok=await check(false,{o:x.o,ed:{value:x.ans},res:div,force:true});if(ok===null&&!ex.nogeens){uitstel();return}x.p=ok?1:0}catch(e){x.p=0}
   x.out=div.innerHTML;
  }
  ex.checking=false;
  const sc=ex.items.reduce((s,y)=>s+(y.p||0),0);
  stats();ex.hist={naam:ex.naam,score:sc,max:N,datum:new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
- st.toetsen=[...(st.toetsen||[]),ex.hist].slice(-20);save();
+ st.toetsen=[...(st.toetsen||[]),ex.hist].slice(-20);save();clearEx();
  drawX();toTop('xbox');
 }
 function drawXR(){
  if(ex.checking)return;
  const N=ex.items.length,sc=ex.items.reduce((s,y)=>s+(y.p||0),0),todo=ex.items.filter(y=>y.p==null).length;
- ex.hist.score=sc;save();
+ ex.hist.score=sc;ex.hist.open=todo;save();
  const per={};for(const y of ex.items){const k=y.t;per[k]=per[k]||[0,0];per[k][0]+=y.p||0;per[k][1]++}
  const pt={};for(const y of ex.items){pt[y.s]=pt[y.s]||[0,0];pt[y.s][0]+=y.p||0;pt[y.s][1]++}
  let h='<h2>Uitslag: '+esc(ex.naam)+'</h2><div class="big">'+fmt(sc)+'/'+N+'</div><p style="margin-top:8px">'+Math.round(sc/N*100)+'% goed. '+(todo?'<b>Beoordeel nog '+todo+' open vraag/vragen hieronder</b>, dan is je score compleet.':sc/N>=.55?'Voldoende! Kijk hieronder wat je nog fout had.':'Nog niet voldoende. Kijk per onderwerp waar je punten liet liggen.')+'</p>'+
