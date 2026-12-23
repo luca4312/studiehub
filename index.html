@@ -2736,11 +2736,11 @@ document.addEventListener('click',e=>{
 // views
 let view='kaarten';
 // ---------- gesprekstoets oefenen ----------
-let gi=0,gStep=0,gTimer=null;
+let gi=0,gStep=0,gTimer=null,gSig='';
 const glist=()=>(P.GESPREK||[]).filter(g=>st.on.includes(g.t)||!T[g.t]);
 function gUitleg(){return '<h3>Zo werkt het</h3><p style="font-size:15px">Bij de gesprekstoets stelt je docent een vraag en vraagt daarna door: waarom, hoe, wat als. Oefen dat hier <b>hardop</b>, het liefst met je eigen project open. Gebruik de timer, laat je doorvragen, en vergelijk daarna met wat een goed antwoord bevat.</p>'}
 function drawG(){
- clearInterval(gTimer);gTimer=null;
+ clearInterval(gTimer);gTimer=null;gSig=pid+'|'+st.on.join();
  const L=glist();
  if(!L.length){$('gbox').innerHTML='<p>Geen gespreksvragen voor deze selectie. Zet meer onderwerpen aan.</p>';$('gside').innerHTML=gUitleg();return}
  if(gi>=L.length)gi=0;
@@ -2787,7 +2787,7 @@ function route(){
  if(view==='quiz'&&!qs.length&&Q.length)startQuiz(false);
  if(view==='mix'&&!mq.length)startMix();
  if(view==='toets')drawX();
- if(view==='gesprek')drawG();
+ if(view==='gesprek'&&gSig!==pid+'|'+st.on.join())drawG();
  if(view==='lessen')drawL();
  if(view==='begrippen')drawB();
  $('chips').classList.toggle('hide',view==='toets'||view==='lessen');$('chipsknop').classList.toggle('hide',view==='toets'||view==='lessen');fcModeUI();
@@ -2920,7 +2920,7 @@ let bTabOn=null,bQ='';
 function drawB(){if(!bTabOn)bTabOn=FASEN.slice();
  $('bfasen').innerHTML='<button data-f="__all" aria-pressed="'+(bTabOn.length===FASEN.length)+'">Alle fasen</button>'+FASEN.map(f=>'<button data-f="'+esc(f)+'" aria-pressed="'+bTabOn.includes(f)+'">'+esc(f)+'</button>').join('');
  const q=bQ.trim().toLowerCase();let n=0;
- $('blijst').innerHTML=FASEN.filter(f=>bTabOn.includes(f)).map(f=>{const L=BG.filter(b=>b.fase===f&&(!q||(b.term+' '+(b.def||'')+' '+b.groep).toLowerCase().includes(q)));if(!L.length)return '';n+=L.length;let g=null;
+ $('blijst').innerHTML=FASEN.filter(f=>bTabOn.includes(f)).map(f=>{const L=BG.filter(b=>b.fase===f&&(!q||(b.term+' '+zText(b.def)+' '+b.groep).toLowerCase().includes(q)));if(!L.length)return '';n+=L.length;let g=null;
   return '<section class="bfase"><h2>'+esc(f)+' <small style="font-size:15px;color:var(--soft)">'+L.length+'</small></h2>'+L.map(b=>{const kop=b.groep!==g?(g=b.groep,b.groep?'<div class="bgroep">'+esc(b.groep)+'</div>':''):'';return kop+'<div class="bitem"><b>'+esc(b.term)+(bk[b.id]?'<span class="bk" title="Gekend">✓</span>':'')+'</b><div class="bdef">'+bDef(b)+'</div></div>'}).join('')+'</section>'}).join('')||'<p>Geen begrippen gevonden.</p>';
 }
 $('bfasen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='__all')bTabOn=FASEN.slice();else if(bTabOn.length===FASEN.length)bTabOn=[f];else{bTabOn=bTabOn.includes(f)?bTabOn.filter(x=>x!==f):[...bTabOn,f];if(!bTabOn.length)bTabOn=[f]}drawB()});
