@@ -2186,6 +2186,7 @@ function renderZoek(){
   r.hits.map(i=>i==='code'?codeHtml(S):puntHtml(S.p[i],S.x&&S.x[i],true,S.b&&S.b[i])).join('')+
   '<div class="row" style="margin-top:14px"><button class="b alt" data-open="'+r.k+'">Open dit onderwerp →</button></div></article>'}).join(''):'<div class="sumtopic"><p>Geen treffers voor <b>'+esc(sumQ)+'</b>. Probeer een ander of korter woord.</p></div>';
  markeer($('topics'),woorden);
+ $('alleopen').textContent='Alles dichtklappen';
 }
 let zoekT=null;
 $('sumq').addEventListener('input',e=>{clearTimeout(zoekT);zoekT=setTimeout(()=>{sumQ=e.target.value.trim();if(sumQ.length<2){sumQ='';$('sumqinfo').textContent='';renderTopics()}else renderZoek()},120)});
@@ -2193,9 +2194,9 @@ $('sumq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';
 function stopZoek(k){sumQ='';$('sumq').value='';$('sumqinfo').textContent='';if(k){sumk=k;if(!st.on.includes(k)){st.on=[...st.on,k];save();chips()}}renderTopics();$('v-samenvatting').scrollIntoView({behavior:'smooth'})}
 function renderTopics(){
  setTimeout(()=>{try{exRefresh()}catch(e){}},0);
- if(sumQ)return renderZoek();
  const keys=Object.keys(P.SUM).filter(k=>st.on.includes(k));
  if(!keys.includes(sumk))sumk=keys[0];
+ if(sumQ)return renderZoek();
  $('sumnav').innerHTML=keys.map(k=>'<button data-k="'+k+'" aria-current="'+(k===sumk)+'"><b>'+esc(T[k])+'</b><small>'+P.SUM[k].nv+' · '+P.SUM[k].p.length+' punten</small></button>').join('');
  if(!sumk){$('topics').innerHTML='';return}
  const s=P.SUM[sumk],i0=keys.indexOf(sumk);
@@ -2577,7 +2578,7 @@ $('excopy').onclick=async()=>{
  if(await kopieer(data))exmsg('Gekopieerd als '+(fmt==='md'?'Markdown':'tekst')+'. Plak het in een bestand of notitie-app.');
  else{toonExport(true);exmsg('Automatisch kopiëren lukt hier niet. De tekst staat hieronder geselecteerd: druk Ctrl+C (of Cmd+C).')}
 };
-function toonExport(forceText){
+function toonExport(forceText,stil){
  const fmt=$('exfmt').value,scope=$('exscope').value,pan=$('expanel');
  pan.classList.remove('hide');$('exshow').setAttribute('aria-expanded','true');$('exshow').textContent='Sluiten';
  if(fmt==='html'&&!forceText){
@@ -2586,10 +2587,10 @@ function toonExport(forceText){
  }else{
   const f=fmt==='html'?'md':fmt;
   pan.innerHTML='<textarea readonly aria-label="Exporttekst" spellcheck="false"></textarea><div class="row"><button class="b alt exb" id="exsel">Alles selecteren</button><small style="color:var(--soft)">Kopieer met Ctrl+C (Cmd+C) en plak in een .'+f+'-bestand.</small></div>';
-  const ta=pan.querySelector('textarea');ta.value=maakExport(f,scope);ta.focus();ta.select();
+  const ta=pan.querySelector('textarea');ta.value=maakExport(f,scope);if(!stil){ta.focus();ta.select()}
  }
 }
-const exRefresh=()=>{if(!$('expanel').classList.contains('hide'))toonExport(false)};
+const exRefresh=()=>{if(!$('expanel').classList.contains('hide'))toonExport(false,true)};
 $('exfmt').addEventListener('change',exRefresh);$('exscope').addEventListener('change',exRefresh);$('sumnav').addEventListener('click',()=>setTimeout(exRefresh,0));
 $('exshow').onclick=()=>{const pan=$('expanel');if(!pan.classList.contains('hide')){pan.classList.add('hide');pan.innerHTML='';$('exshow').setAttribute('aria-expanded','false');$('exshow').textContent='Bekijk';return}toonExport(false)};
 $('expanel').addEventListener('click',e=>{
