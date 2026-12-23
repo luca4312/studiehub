@@ -42,7 +42,7 @@ nav a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .prog .soorten div small b{display:inline;font-size:13px;line-height:inherit;color:var(--ink,inherit);font-weight:600}
 .prog .soorten .bar{height:6px}
 .prog .extra{font-size:13px;color:var(--soft);margin-top:10px}
-#perioden .pct{font-size:12px;opacity:.75;margin-left:6px;font-weight:400}
+#perioden .pct{font-size:12px;margin-left:6px;font-weight:400}
 .stats b{display:block;font-size:30px;line-height:1;color:var(--brown)}
 .stats span{font-size:14px;color:var(--soft)}
 .vbar-on #vernieuw{outline:3px solid var(--mag);outline-offset:3px}
@@ -1542,7 +1542,7 @@ h2 code,.opt code,.uitleg code{font-size:.9em;padding:1px 5px;border-radius:5px;
 .lessel{display:none;margin:0 0 14px;font-weight:600}.lessel select{width:100%;margin-top:6px}
 @media (max-width:900px){#lesnav{display:none!important}.lessel{display:block}#lesniv{flex-wrap:nowrap;overflow-x:auto}#lesniv .b{flex:0 0 auto;padding-inline:14px}}
 #lesnav button.af b::after{content:" ✓";color:var(--ok)}
-.bron{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--soft)}.bron>span{font-weight:700;color:var(--brown)}.bron a{color:inherit}
+.bron,.puitleg,.pkop{overflow-wrap:anywhere}.bron mark,.pcode mark{color:var(--ink)!important}:root[data-skin=bento] .seg{max-width:100%;flex-wrap:wrap}.bron{margin-top:10px;font-size:13.5px;line-height:1.45;color:var(--soft)}.bron>span{font-weight:700;color:var(--brown)}.bron a{color:inherit}
 .instel{position:relative}.instel>summary{list-style:none;cursor:pointer}.instel>summary::-webkit-details-marker{display:none}
 .instelpan{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;box-shadow:0 10px 28px -12px rgba(0,0,0,.4);min-width:230px}
 #minibar{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(0,0,0,.45);transform:translateY(-105%);opacity:0;visibility:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),opacity .2s ease,visibility 0s linear .25s}
@@ -1796,7 +1796,7 @@ const kern=id=>wOf(id)===3?' · <b class="kern">kern</b>':'';
 const PER=window.PERIODES||{};
 function setSkin(v){if(!$('skin').querySelector('option[value="'+v+'"]'))v='kaart';document.documentElement.setAttribute('data-skin',v);$('skin').value=v;try{localStorage.setItem('ictjou-thema',v)}catch(e){}}
 try{setSkin(localStorage.getItem('ictjou-thema')||'kaart')}catch(e){setSkin('kaart')}
-$('skin').addEventListener('change',e=>setSkin(e.target.value));
+$('skin').addEventListener('change',e=>{setSkin(e.target.value);edMaat()});
 function setModus(v){if(v==='auto')document.documentElement.removeAttribute('data-mode');else document.documentElement.setAttribute('data-mode',v);$('modus').value=v;try{localStorage.setItem('ictjou-modus',v)}catch(e){}}
 try{setModus(localStorage.getItem('ictjou-modus')||'auto')}catch(e){setModus('auto')}
 $('modus').addEventListener('change',e=>setModus(e.target.value));
@@ -1904,7 +1904,7 @@ const BG=window.BEGRIPPEN||[],FASEN=[...new Set(BG.map(b=>b.fase))];
 const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let fcMode=lsJ('ictjou-fcmode','onderwerp'),bk=lsJ('ictjou-begrippen',{}),fon=lsJ('ictjou-fasen-on',FASEN);
 if(!BG.length)fcMode='onderwerp';if(!bk||typeof bk!=='object')bk={};if(!Array.isArray(fon))fon=[];fon=fon.filter(f=>FASEN.includes(f));if(!fon.length)fon=FASEN.slice();
-const bDef=b=>(b.def||b.achter)+(b.vb?'<div class="bvb">Voorbeeld: '+(/[<>=();]|SELECT|def |print/.test(b.vb)?'<code>'+esc(b.vb)+'</code>':esc(b.vb))+'</div>':'');
+const bDef=b=>(b.def||b.achter)+(b.vb?'<div class="bvb">Voorbeeld: '+(/<code>/.test(b.vb)?b.vb:/[<>=();]|SELECT|def |print/.test(b.vb)?'<code>'+esc(b.vb)+'</code>':esc(b.vb))+'</div>':'');
 const isB=()=>fcMode==='begrip'&&BG.length;
 const bSave=()=>{try{localStorage.setItem('ictjou-begrippen',JSON.stringify(bk));localStorage.setItem('ictjou-fasen-on',JSON.stringify(fon));localStorage.setItem('ictjou-fcmode',JSON.stringify(fcMode))}catch(e){}};
 function faseChips(){$('fasechips').innerHTML='<button data-f="__all" aria-pressed="'+(fon.length===FASEN.length)+'">Alle fasen</button>'+FASEN.map(f=>{const L=BG.filter(b=>b.fase===f),k=L.filter(b=>bk[b.id]).length;return '<button data-f="'+esc(f)+'" aria-pressed="'+fon.includes(f)+'">'+esc(f)+' <small>'+k+'/'+L.length+'</small></button>'}).join('')}
@@ -2222,7 +2222,7 @@ function kvFeedback(o,text){
  const a=normt(text),hits=o.k.map(g=>g.some(w=>kwHit(a,w))),n=hits.filter(Boolean).length;
  return '<div class="uitleg"><b>Kernbegrippen: '+n+' van '+o.k.length+'.</b> '+(n===o.k.length?'Je noemt ze allemaal. Check wel of je uitleg ook klopt.':n*2>=o.k.length?'Een goed begin. Vergelijk je antwoord met het voorbeeld.':'Je mist er nog veel. Lees het voorbeeldantwoord goed.')+
  '<div class="kw">'+o.k.map((g,j)=>'<span class="'+(hits[j]?'hit':'')+'">'+(hits[j]?'✓ ':'')+esc(g[0].trim())+'</span>').join('')+'</div></div>'+
- '<div class="uitleg ok" style="margin-top:12px"><b>Voorbeeldantwoord</b><p style="margin:6px 0 0">'+esc(o.a)+'</p></div>'+
+ '<div class="uitleg ok" style="margin-top:12px"><b>Voorbeeldantwoord</b><p style="margin:6px 0 0">'+qt(o.a)+'</p></div>'+
  '<p style="margin-top:14px;font-weight:600">Hoe ging het? Beoordeel jezelf eerlijk:</p><div class="row"><button class="b ok rate" data-r="1">Goed</button><button class="b alt rate" data-r="0.5">Half goed</button><button class="b alt rate" data-r="0">Nog niet</button></div>';
 }
 function drawO(){
@@ -2470,7 +2470,7 @@ function drawXR(){
   const it=y.s==='mc'?Q[y.i]:y.o,lab=y.p==null?'te beoordelen':y.p===1?'goed':y.p===.5?'half goed':'fout',cl=y.p==null?'':y.p===1?' ok':y.p===.5?'':' no';
   let b='<div class="xrev'+cl+'"><small style="color:var(--soft)">Vraag '+(j+1)+' · '+XT[y.s]+' · '+esc(T[y.t])+' · <b>'+lab+'</b></small><h3 style="margin:6px 0">'+qt(it.q)+'</h3>';
   if(y.s==='mc')b+=(it.c?'<pre><code>'+hlAuto(it.c)+'</code></pre>':'')+'<p>Jouw antwoord: <b>'+(y.ans==null?'niet beantwoord':qt(it.o[y.ans]))+'</b>'+(y.p?'':'<br>Goed antwoord: <b>'+qt(it.o[it.a])+'</b>')+'</p><p style="font-size:15px;color:var(--soft)">'+qt(it.u)+'</p>';
-  else if(y.s==='kv')b+='<p>Jouw antwoord:</p><blockquote>'+(y.ans?esc(y.ans):'<i>niet beantwoord</i>')+'</blockquote>'+(y.ans&&y.ans.trim()?'<div data-x="'+j+'">'+kvFeedback(it,y.ans).replace(/class="b (ok|alt) rate" data-r="([^"]+)"/g,(m,c,r)=>'class="b '+(y.p!=null&&+r===y.p?'ok':'alt')+' rate" data-r="'+r+'"')+'</div>':'<div class="uitleg ok"><b>Voorbeeldantwoord</b><p style="margin:6px 0 0">'+esc(it.a)+'</p></div>');
+  else if(y.s==='kv')b+='<p>Jouw antwoord:</p><blockquote>'+(y.ans?esc(y.ans):'<i>niet beantwoord</i>')+'</blockquote>'+(y.ans&&y.ans.trim()?'<div data-x="'+j+'">'+kvFeedback(it,y.ans).replace(/class="b (ok|alt) rate" data-r="([^"]+)"/g,(m,c,r)=>'class="b '+(y.p!=null&&+r===y.p?'ok':'alt')+' rate" data-r="'+r+'"')+'</div>':'<div class="uitleg ok"><b>Voorbeeldantwoord</b><p style="margin:6px 0 0">'+qt(it.a)+'</p></div>');
   else b+='<details'+(y.p?'':' open')+'><summary>Jouw code en het resultaat</summary><pre><code>'+hlAuto(y.ans||'',y.s)+'</code></pre>'+y.out+'</details><details><summary>Voorbeelduitwerking</summary><pre><code>'+hlAuto(it.model,y.s)+'</code></pre></details>';
   return b+'</div>';
  }).join('');
@@ -2650,7 +2650,9 @@ function enhance(ta){
   k.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.k,s0=ta.selectionStart,e0=ta.selectionEnd;if(v==='tab'||v==='untab'){indent(ta,v==='untab')}else if(v.length===2)zet(ta,s0,e0,v[0]+ta.value.slice(s0,e0)+v[1],s0+1+(e0-s0));else zet(ta,s0,e0,v,s0+1);ta.focus({preventScroll:true})})}
  upd();
 }
-addEventListener('resize',()=>document.querySelectorAll('.codewrap textarea').forEach(t=>t._upd&&t._upd()));
+// hoogte van de editors opnieuw meten (een verborgen editor heeft geen hoogte)
+function edMaat(){document.querySelectorAll('.codewrap textarea').forEach(t=>t._upd&&t._upd())}
+addEventListener('resize',edMaat);
 const isCodeTa=t=>t&&t.tagName==='TEXTAREA'&&(t.id==='ed'||t.classList.contains('code'));
 new MutationObserver(()=>{for(const t of document.querySelectorAll('textarea#ed,textarea.code'))if(!t.dataset.hl)enhance(t)}).observe(document.body,{childList:true,subtree:true});
 const PAREN={'(':')','[':']','{':'}','"':'"',"'":"'"};
@@ -2743,7 +2745,7 @@ function route(){
  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'kaarten';if(view==='gesprek'&&!P.GESPREK)view='kaarten';if(view==='lessen'&&!(P.LES&&P.LES.length))view='kaarten';
  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
  for(const a of [...$('nav').children,...$('minibar').querySelectorAll('a')]){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- miniTimer();if(typeof miniScroll==='function'){miniScroll();navScroll()}
+ edMaat();miniTimer();if(typeof miniScroll==='function'){miniScroll();navScroll()}
  if(view==='quiz'&&!qs.length&&Q.length)startQuiz(false);
  if(view==='mix'&&!mq.length)startMix();
  if(view==='toets')drawX();
