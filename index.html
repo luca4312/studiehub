@@ -1934,12 +1934,15 @@ $('schud').onclick=()=>{deck=null;nextCard()};
 let resetArm=null;
 $('reset').onclick=()=>{
  const b=$('reset');
- if(!resetArm){b.textContent='Zeker weten? Klik nog een keer';b.classList.remove('alt');b.style.background='var(--bad)';b.style.color='var(--on-bad)';resetArm=setTimeout(()=>{resetArm=null;b.textContent='Voortgang wissen';b.classList.add('alt');b.style.background='';b.style.color=''},4000);return}
+ if(ex&&ex.checking){alertMsg('Even wachten: je toets wordt nagekeken.');return}
+ if(!resetArm){b.textContent=isB()?'Alle begrippen wissen? Klik nog een keer':'Alles van '+P.naam+' wissen? Klik nog een keer';b.classList.remove('alt');b.style.background='var(--bad)';b.style.color='var(--on-bad)';resetArm=setTimeout(()=>{resetArm=null;b.textContent='Voortgang wissen';b.classList.add('alt');b.style.background='';b.style.color=''},4000);return}
  clearTimeout(resetArm);resetArm=null;b.textContent='Voortgang wissen';b.classList.add('alt');b.style.background='';b.style.color='';
+ if(isB()){bk={};bSave();faseChips();deck=null;stats();nextCard();alertMsg('Je voortgang van de begrippen is gewist.');return}
+ ex=null;clearInterval(extimer);miniTimer();mq=[];qs=[];
  st.known={};st.wrong={};st.qok={};st.best=0;st.typed={};st.code={};st.kv={};st.kvt={};st.gs={};st.mbest=null;st.toetsen=[];st.ls={};st._orph={};save();
  try{localStorage.removeItem(exKey())}catch(e){}
  deck=null;stats();nextCard();drawT();drawO();if(P.GESPREK)drawG();
- $('foutinfo').textContent='Je voortgang van '+P.naam+' is gewist.';
+ alertMsg('Je voortgang van '+P.naam+' is gewist.');
 };
 document.addEventListener('keydown',e=>{
  if(!$('mee').hidden||view!=='kaarten'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,a,summary'))return;
@@ -1961,7 +1964,7 @@ function drawQ(){
  if(!qs.length){$('qbox').innerHTML='<p>Geen quizvragen voor deze selectie.</p>';return}
  if(qi>=qs.length){
   if(qs.length===10&&score>st.best)st.best=score;save();stats();
-  $('qbox').innerHTML='<h2>Ronde klaar</h2><div class="big">'+score+'/'+qs.length+'</div><p style="margin-top:12px">'+(score>=8?'Sterk! Probeer andere onderwerpen of oefen je fouten.':score>=5?'Op de goede weg. Lees de samenvatting van de onderwerpen waar je fouten maakte.':'Lees eerst de samenvattingen en oefen de flashcards, en probeer het dan opnieuw.')+'</p><div class="row"><button class="b" id="again">Nog een ronde</button></div>';
+  $('qbox').innerHTML='<h2>Ronde klaar</h2><div class="big">'+score+'/'+qs.length+'</div><p style="margin-top:12px">'+(score/qs.length>=.8?'Sterk! Probeer andere onderwerpen of oefen je fouten.':score/qs.length>=.5?'Op de goede weg. Lees de samenvatting van de onderwerpen waar je fouten maakte.':'Lees eerst de samenvattingen en oefen de flashcards, en probeer het dan opnieuw.')+'</p><div class="row"><button class="b" id="again">Nog een ronde</button></div>';
   $('again').onclick=()=>startQuiz(false);return;
  }
  const {i,ord}=qs[qi],q=Q[i];answered=false;qShown=Date.now();
@@ -2216,9 +2219,10 @@ let oi=0;
 const olist=()=>KV.map((o,i)=>({...o,i})).filter(o=>st.on.includes(o.t));
 const rtxt=r=>r===1?'goed':r===0.5?'half goed':'nog niet';
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function kwHit(a,w){const n=normt(w).trim();if(!n)return false;
- const st0=/^[a-z0-9_]/.test(n)&&n.length<=3?'(?:^|[^a-z0-9_])':'';
- const en=/[a-z0-9_]$/.test(n)&&n.length<=2?'(?![a-z0-9_])':'';
+// een spatie voor of achter een kernwoord betekent: alleen als begin of eind van een woord
+function kwHit(a,w){const r=normt(w),n=r.trim();if(!n)return false;
+ const st0=/^[a-z0-9_]/.test(n)&&(n.length<=3||r[0]===' ')?'(?:^|[^a-z0-9_])':'';
+ const en=/[a-z0-9_]$/.test(n)&&(n.length<=2||r.endsWith(' '))?'(?![a-z0-9_])':'';
  return new RegExp(st0+reEsc(n)+en).test(a)}
 function kvFeedback(o,text){
  const a=normt(text),hits=o.k.map(g=>g.some(w=>kwHit(a,w))),n=hits.filter(Boolean).length;
@@ -2846,7 +2850,7 @@ function lesKies(id){const l=(P.LES||[]).find(x=>x.id===id);if(!l)return;lesk=id
 $('lessel').addEventListener('change',e=>lesKies(e.target.value));
 $('lesnav').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)lesKies(b.dataset.l)});
 $('lesbox').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b){lesKies(b.dataset.l);return}
- const o=e.target.closest('button[data-oef]');if(o){st.on=[o.dataset.k];save();chips();deck=null;qs=[];mq=[];if(o.dataset.oef==='samenvatting')sumk=o.dataset.k;renderTopics();nextCard();ti=rStart('t');drawT();oi=rStart('o');drawO();location.hash='#'+o.dataset.oef;if(o.dataset.oef==='quiz')startQuiz(false);vinfo(true)}});
+ const o=e.target.closest('button[data-oef]');if(o){st.on=[o.dataset.k];save();chips();if(o.dataset.oef==='kaarten'&&isB()){fcMode='onderwerp';bSave();fcModeUI();stats()}deck=null;qs=[];mq=[];if(o.dataset.oef==='samenvatting')sumk=o.dataset.k;renderTopics();nextCard();ti=rStart('t');drawT();oi=rStart('o');drawO();location.hash='#'+o.dataset.oef;if(o.dataset.oef==='quiz')startQuiz(false);vinfo(true)}});
 $('lesbox').addEventListener('change',e=>{const c=e.target.closest('input[data-s]');if(!c)return;st.ls=st.ls||{};const a=new Set(st.ls[lesk]||[]),i=+c.dataset.s;if(c.checked)a.add(i);else a.delete(i);st.ls[lesk]=[...a].sort((x,y)=>x-y);save();
  const scroll=scrollY;drawL();window.scrollTo(0,scroll);const nc=$('lesbox').querySelector('input[data-s="'+i+'"]');if(nc)nc.focus({preventScroll:true})});
 // ---------- voortgang meenemen (export/import) ----------
