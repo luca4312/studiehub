@@ -1585,6 +1585,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
  background-image:radial-gradient(circle at 17px 21px,transparent 5px,var(--soft) 5.5px,var(--soft) 7px,transparent 7.5px),linear-gradient(45deg,transparent 46%,var(--soft) 46%,var(--soft) 58%,transparent 58%);background-size:100% 100%,7px 7px;background-position:0 0,22px 26px;background-repeat:no-repeat}
 .sumzoek input:focus-visible{outline:3px solid color-mix(in srgb,var(--mag) 45%,transparent);outline-offset:1px;border-color:var(--mag)}
 #sumqinfo{font-size:14px;color:var(--soft)}
+h2[tabindex='-1']:focus{outline:none}
 #topics mark{background:color-mix(in srgb,var(--brown) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .zoekres+.zoekres{margin-top:18px}
 /* editor: overlay en textarea altijd gelijk, ongeacht thema */
@@ -1649,7 +1650,7 @@ pre code .hk{color:var(--hk);font-weight:600}pre code .hs{color:var(--hs)}pre co
    <div class="chips hide" id="fasechips" aria-label="Kies projectfasen" style="margin-bottom:16px"></div>
    <div class="grid">
     <div>
-     <div class="fc" id="fc" tabindex="0" role="button" aria-label="Kaart omdraaien"></div>
+     <div class="fc" id="fc" tabindex="0" role="button" aria-live="polite"></div>
      <div class="row" style="margin-top:18px">
       <button class="b alt" id="nogniet">Nog niet (N)</button>
       <button class="b ok" id="weetik">Weet ik (W)</button>
@@ -1941,7 +1942,7 @@ $('reset').onclick=()=>{
  $('foutinfo').textContent='Je voortgang van '+P.naam+' is gewist.';
 };
 document.addEventListener('keydown',e=>{
- if(view!=='kaarten'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,a,summary'))return;
+ if(!$('mee').hidden||view!=='kaarten'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,a,summary'))return;
  const inBtn=e.target.closest('button');
  if(e.key===' '||e.key==='Enter'){if(inBtn)return;e.preventDefault();flip()}
  else if(e.key==='w'||e.key==='W')rate(true);
@@ -2421,6 +2422,7 @@ function drawXQ(){
  $('xside').innerHTML='<h3>'+esc(ex.naam)+'</h3><p style="font-size:15px">'+ex.items.filter(xAnswered).length+' van '+N+' beantwoord.</p><div class="nums">'+ex.items.map((y,j)=>'<button data-j="'+j+'" class="'+(j===ex.i?'on ':'')+(xAnswered(y)?'done':'')+'" aria-label="Vraag '+(j+1)+'">'+(j+1)+'</button>').join('')+'</div><button class="b mag" id="xklaar2" style="margin-top:16px">Inleveren</button><div id="xconfirm2"></div>';
  tick();
 }
+function xTel(){const n=$('xside').querySelector('.nums .on');if(n)n.classList.toggle('done',!!xAnswered(ex.items[ex.i]));const pp=$('xside').querySelector('p');if(pp&&/beantwoord/.test(pp.textContent))pp.textContent=ex.items.filter(xAnswered).length+' van '+ex.items.length+' beantwoord.'}
 function vraagInleveren(target){
  const open=ex.items.filter(y=>!xAnswered(y)).length;
  $(target).innerHTML='<div class="uitleg" style="margin-top:12px"><b>Toets inleveren?</b> '+(open?open+' vraag/vragen zijn nog niet beantwoord. ':'')+'Daarna kun je niets meer aanpassen.<div class="row" style="margin-top:10px"><button class="b mag" id="xja">Ja, inleveren</button><button class="b alt" id="xnee">Nog niet</button></div></div>';
@@ -2496,7 +2498,7 @@ $('xbox').addEventListener('click',e=>{
  }
  const x=ex.items[ex.i];
  const o=t.closest('.opt');
- if(o){x.ans=+o.dataset.o;for(const y of $('xbox').querySelectorAll('.opt')){y.classList.toggle('kies',y===o);y.setAttribute('aria-pressed',y===o)}drawXQ()}
+ if(o){x.ans=+o.dataset.o;for(const y of $('xbox').querySelectorAll('.opt')){y.classList.toggle('kies',y===o);y.setAttribute('aria-pressed',y===o)}saveEx();xTel()}
  if(id==='xprev'&&ex.i>0){ex.i--;drawXQ();toTop('xbox')}
  if(id==='xnext'){ex.i++;drawXQ();toTop('xbox')}
  if(id==='xklaar')vraagInleveren('xconfirm');
@@ -2510,7 +2512,7 @@ $('xside').addEventListener('click',e=>{
  if(e.target.id==='xja')inleveren();
  if(e.target.id==='xnee')$('xconfirm2').innerHTML='';
 });
-$('xbox').addEventListener('input',e=>{if(e.target.id==='xans'&&ex&&!ex.done){ex.items[ex.i].ans=e.target.value;saveEx();const n=$('xside').querySelector('.nums .on');if(n)n.classList.toggle('done',xAnswered(ex.items[ex.i]));const pp=$('xside').querySelector('p');if(pp&&/beantwoord/.test(pp.textContent))pp.textContent=ex.items.filter(xAnswered).length+' van '+ex.items.length+' beantwoord.'}});
+$('xbox').addEventListener('input',e=>{if(e.target.id==='xans'&&ex&&!ex.done){ex.items[ex.i].ans=e.target.value;saveEx();xTel()}});
 
 // ---------- exporteren ----------
 let DL=null;
@@ -2640,6 +2642,7 @@ function enhance(ta){
  const w=document.createElement('div');w.className='codewrap';
  const pre=document.createElement('pre');pre.className='hl';pre.setAttribute('aria-hidden','true');
  ta.parentNode.insertBefore(w,ta);w.appendChild(pre);w.appendChild(ta);
+ ta.setAttribute('aria-label','Jouw code. Tab springt in; druk eerst op Escape om met Tab verder te gaan.');
  ta.setAttribute('autocomplete','off');ta.setAttribute('autocorrect','off');ta.setAttribute('spellcheck','false');
  const lang=langOf(ta);
  const upd=()=>{pre.innerHTML=hlCode(ta.value,lang);ta.style.height='auto';ta.style.height=Math.max(240,ta.scrollHeight+4)+'px';pre.scrollTop=ta.scrollTop};
@@ -2675,6 +2678,7 @@ document.addEventListener('keydown',e=>{
  const s=t.selectionStart,en=t.selectionEnd,v=t.value,next=v[en]||'',prev=v[s-1]||'';
  if(PAREN[e.key]){
   const q=e.key==='"'||e.key==="'";
+  if(q&&s===en&&next!==e.key&&v.slice(Math.max(0,s-2),s)===e.key+e.key)return;
   if(q&&s===en&&next===e.key){e.preventDefault();t.selectionStart=t.selectionEnd=s+1;return}
   if(s!==en){e.preventDefault();zet(t,s,en,e.key+v.slice(s,en)+PAREN[e.key],en+1);return}
   if(q){
@@ -2693,6 +2697,20 @@ document.addEventListener('keydown',e=>{
   const extra=langOf(t)==='py'&&/:\s*$/.test(line)?'    ':'';
   e.preventDefault();zet(t,s,en,'\n'+ind+extra,s+1+ind.length+extra.length);
  }
+},true);
+
+// een klik tekent vaak een blok opnieuw; zet de focus dan terug op dezelfde knop, of anders op de nieuwe vraag
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const vak=b.parentElement.closest('[id]'),vid=vak&&vak.id,zelfde=x=>b.id?x.id===b.id:Object.keys(b.dataset).length>0&&Object.keys(b.dataset).every(k=>x.dataset[k]===b.dataset[k]);
+ const blok=b.closest('#qbox,#tbox,#obox,#mbox,#xbox,#gbox,#lesbox,#topics');
+ setTimeout(()=>{
+  if(b.isConnected||document.activeElement!==document.body)return;
+  let n=vid&&$(vid)?[...$(vid).querySelectorAll('button')].find(zelfde):null;
+  if(!n&&b.id)n=$(b.id);
+  if(!n&&blok){n=blok.querySelector('h2');if(n)n.tabIndex=-1}
+  if(n)n.focus({preventScroll:true});
+ },0);
 },true);
 
 // views
@@ -2792,7 +2810,7 @@ $('stats').addEventListener('click',e=>{if(e.target.id!=='statsknop')return;stat
 $('chipsknop').onclick=()=>{$('chips').classList.toggle('dicht');chips()};
 document.addEventListener('click',e=>{const d=document.querySelector('.instel[open]');if(d&&!d.contains(e.target))d.open=false});
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
+ if(!$('mee').hidden||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;
  const box=view==='quiz'?$('qbox'):view==='mix'?$('mbox'):null;if(!box)return;
  const n='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
  if(n>=0&&e.key.length===1){const o=box.querySelectorAll('.opt')[n];if(o&&!o.disabled){e.preventDefault();o.click()}return}
@@ -2854,8 +2872,10 @@ function meeImport(txt){const d=meeLees(txt);if(!d){meeMsg('Dit is geen geldige 
  meeRust();try{meeZet(d)}catch(e){meeMsg('Opslaan lukt niet in deze browser. Is opslag geblokkeerd (privévenster) of vol?')}}
 function meeOpen(){const m=$('mee');m.hidden=false;meeMsg('');$('meeuit').classList.add('hide');$('meein').value='';delete $('meein').dataset.f;meeRust();
  let bk=null;try{bk=localStorage.getItem('ictjou-backup')}catch(e){}$('meeundo').classList.toggle('hide',!bk);
- const d=document.querySelector('.instel[open]');if(d)d.open=false;$('meesluit').focus()}
-const meeDicht=()=>{$('mee').hidden=true};
+ const d=document.querySelector('.instel[open]');if(d)d.open=false;meeVoor=document.activeElement;meeInert(true);$('meesluit').focus()}
+let meeVoor=null;
+const meeInert=v=>{for(const x of document.querySelectorAll('body>header,body>main,body>footer,#minibar'))x.inert=v};
+const meeDicht=()=>{$('mee').hidden=true;meeInert(false);if(meeVoor&&meeVoor.isConnected)meeVoor.focus({preventScroll:true})};
 document.addEventListener('click',e=>{if(e.target.closest('[data-mee]')){e.preventDefault();meeOpen()}});
 $('meesluit').onclick=meeDicht;$('mee').addEventListener('click',e=>{if(e.target===$('mee'))meeDicht()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mee').hidden)meeDicht()});
