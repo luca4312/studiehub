@@ -1811,13 +1811,31 @@ function toDisk(st){const o={...st,v:2};delete o._orph;for(const [f,m] of IDF){c
 function fromDisk(s){if(s.v!==2)return s;const o={...s,_orph:{}};for(const [f,m] of IDF){const rev=new Map(IDS[m].map((id,i)=>[id,i])),n={},orph={};for(const id in s[f]||{}){const i=rev.get(id);if(i!=null)n[i]=s[f][id];else orph[id]=s[f][id]}o[f]=n;o._orph[f]=orph}delete o.v;return o}
 const save=()=>{try{localStorage.setItem(keyOf(pid),JSON.stringify(toDisk(st)))}catch(e){}};
 
+// leest de voortgang van de huidige periode en maakt ongeldige waarden (bijv. uit een import) onschadelijk
+function leesSt(){
+ let s={known:{},wrong:{},qok:{},on:Object.keys(T),best:0,typed:{},code:{},kv:{},kvt:{},gs:{},ls:{}};
+ try{const d=JSON.parse(localStorage.getItem(keyOf(pid)));if(d&&typeof d==='object')s=Object.assign(s,fromDisk(d))}catch(e){}
+ for(const f of ['known','wrong','qok','typed','code','kv','kvt','gs','ls'])if(!s[f]||typeof s[f]!=='object')s[f]={};
+ for(const k in s.ls)if(!Array.isArray(s.ls[k]))delete s.ls[k];
+ s.best=+s.best||0;s.mbest=s.mbest==null?null:+s.mbest||0;
+ s.toetsen=Array.isArray(s.toetsen)?s.toetsen.filter(h=>h&&+h.max>0).map(h=>({...h,score:+h.score||0,max:+h.max})):[];
+ if(!Array.isArray(s.on))s.on=[];
+ s.on=s.on.filter(k=>T[k]);if(!s.on.length)s.on=Object.keys(T);
+ return s;
+}
+// ander tabblad heeft iets opgeslagen: neem die voortgang over, zodat dit tabblad hem niet overschrijft
+addEventListener('storage',e=>{
+ if(e.key==='ictjou-begrippen'&&e.newValue){bk=lsJ('ictjou-begrippen',{});stats();if(isB())faseChips();return}
+ if(!e.newValue||!PIDS.some(p=>keyOf(p)===e.key))return;
+ if(e.key===keyOf(pid)){const on=st.on;st=leesSt();st.on=on;
+  if(ex&&ex.hist)ex.hist=st.toetsen.find(h=>h.naam===ex.hist.naam&&h.datum===ex.hist.datum)||ex.hist}
+ stats();
+});
+
 function loadPeriod(p){
  pid=p;P=PER[p];T=P.T;CARDS=P.CARDS;Q=P.Q;KV=P.KV||[];OPEN=[...P.PY.map((o,i)=>({...o,s:'py',k:o.id||'py'+i})),...P.SQL.map((o,i)=>({...o,s:'sql',k:o.id||'sql'+i}))];
  IDS={c:CARDS.map((c,i)=>c[3]||'c'+i),q:Q.map((q,i)=>q.id||'q'+i),k:KV.map((q,i)=>q.id||'k'+i)};
- st={known:{},wrong:{},qok:{},on:Object.keys(T),best:0,typed:{},code:{},kv:{},kvt:{},gs:{}};
- try{const s=JSON.parse(localStorage.getItem(keyOf(p)));if(s&&typeof s==='object')st=Object.assign(st,fromDisk(s))}catch(e){}
- for(const f of ['known','wrong','qok','typed','code','kv','kvt','gs'])if(!st[f]||typeof st[f]!=='object')st[f]={};if(!Array.isArray(st.on))st.on=Object.keys(T);
- st.on=st.on.filter(k=>T[k]);if(!st.on.length)st.on=Object.keys(T);
+ st=leesSt();
  try{localStorage.setItem('ictjou-periode',p)}catch(e){}
  const empty=!CARDS.length&&!Q.length&&!OPEN.length&&!KV.length;
  $('leeg').classList.toggle('hide',!empty);$('inhoud').classList.toggle('hide',empty);
@@ -1885,7 +1903,7 @@ let cardShown=0;
 const BG=window.BEGRIPPEN||[],FASEN=[...new Set(BG.map(b=>b.fase))];
 const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 let fcMode=lsJ('ictjou-fcmode','onderwerp'),bk=lsJ('ictjou-begrippen',{}),fon=lsJ('ictjou-fasen-on',FASEN);
-if(!BG.length)fcMode='onderwerp';fon=fon.filter(f=>FASEN.includes(f));if(!fon.length)fon=FASEN.slice();
+if(!BG.length)fcMode='onderwerp';if(!bk||typeof bk!=='object')bk={};if(!Array.isArray(fon))fon=[];fon=fon.filter(f=>FASEN.includes(f));if(!fon.length)fon=FASEN.slice();
 const bDef=b=>(b.def||b.achter)+(b.vb?'<div class="bvb">Voorbeeld: '+(/[<>=();]|SELECT|def |print/.test(b.vb)?'<code>'+esc(b.vb)+'</code>':esc(b.vb))+'</div>':'');
 const isB=()=>fcMode==='begrip'&&BG.length;
 const bSave=()=>{try{localStorage.setItem('ictjou-begrippen',JSON.stringify(bk));localStorage.setItem('ictjou-fasen-on',JSON.stringify(fon));localStorage.setItem('ictjou-fcmode',JSON.stringify(fcMode))}catch(e){}};
@@ -2818,10 +2836,11 @@ const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0
 const meeCode=()=>'SH1.'+b64e(JSON.stringify(meeData()));
 function meeLees(txt){txt=String(txt||'').trim();let o=null;
  try{o=JSON.parse(txt.startsWith('SH1.')?b64d(txt.slice(4).replace(/\s+/g,'')):txt)}catch(e){return null}
- if(!o||o.app!=='studiehub'||typeof o.data!=='object')return null;
+ if(!o||o.app!=='studiehub'||!o.data||typeof o.data!=='object')return null;
  const d={};for(const [k,v] of Object.entries(o.data))if(MEEX(k)&&typeof v==='string')d[k]=v;return Object.keys(d).length?d:null}
 const meeMsg=t=>{$('meemsg').textContent=t};
-let meeArm=null;
+let meeArm=null,meeTm=null;
+const meeRust=()=>{clearTimeout(meeTm);meeArm=null;const b=$('meeimp');b.textContent='Zet voortgang terug';b.style.background='';b.style.color=''};
 function meeZet(d){
  try{localStorage.setItem('ictjou-backup',JSON.stringify(meeData()))}catch(e){}
  const weg=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MEEX(k))weg.push(k)}weg.forEach(k=>localStorage.removeItem(k));
@@ -2829,23 +2848,24 @@ function meeZet(d){
  meeMsg('Gelukt! De pagina laadt opnieuw met je voortgang.');setTimeout(()=>location.reload(),900)}
 function meeImport(txt){const d=meeLees(txt);if(!d){meeMsg('Dit is geen geldige Studiehub-voortgang. Kopieer de hele code (begint met SH1.) of kies het bestand opnieuw.');return}
  const b=$('meeimp');
- if(!meeArm){meeArm=d;b.textContent='Zeker? Je huidige voortgang hier wordt vervangen';b.style.background='var(--bad)';b.style.color='var(--on-bad)';meeMsg('Klik nog een keer om te bevestigen. Je huidige voortgang wordt eerst als reserve bewaard.');setTimeout(()=>{meeArm=null;b.textContent='Zet voortgang terug';b.style.background='';b.style.color=''},6000);return}
- meeArm=null;meeZet(d)}
-function meeOpen(){const m=$('mee');m.hidden=false;meeMsg('');$('meeuit').classList.add('hide');$('meein').value='';
+ if(!meeArm){meeArm=d;b.textContent='Zeker? Je huidige voortgang hier wordt vervangen';b.style.background='var(--bad)';b.style.color='var(--on-bad)';meeMsg('Klik nog een keer om te bevestigen. Je huidige voortgang wordt eerst als reserve bewaard.');meeTm=setTimeout(meeRust,6000);return}
+ meeRust();try{meeZet(d)}catch(e){meeMsg('Opslaan lukt niet in deze browser. Is opslag geblokkeerd (privévenster) of vol?')}}
+function meeOpen(){const m=$('mee');m.hidden=false;meeMsg('');$('meeuit').classList.add('hide');$('meein').value='';delete $('meein').dataset.f;meeRust();
  let bk=null;try{bk=localStorage.getItem('ictjou-backup')}catch(e){}$('meeundo').classList.toggle('hide',!bk);
  const d=document.querySelector('.instel[open]');if(d)d.open=false;$('meesluit').focus()}
 const meeDicht=()=>{$('mee').hidden=true};
 document.addEventListener('click',e=>{if(e.target.closest('[data-mee]')){e.preventDefault();meeOpen()}});
 $('meesluit').onclick=meeDicht;$('mee').addEventListener('click',e=>{if(e.target===$('mee'))meeDicht()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mee').hidden)meeDicht()});
-$('meedl').onclick=async()=>{const naam='studiehub-voortgang-'+new Date().toISOString().slice(0,10)+'.json',data=JSON.stringify(meeData());
+const meeKan=()=>{try{meeData();return true}catch(e){meeMsg('Deze browser blokkeert de opslag, dus er is geen voortgang om mee te nemen.');return false}};
+$('meedl').onclick=async()=>{if(!meeKan())return;const naam='studiehub-voortgang-'+new Date().toISOString().slice(0,10)+'.json',data=JSON.stringify(meeData());
  if(DL){try{await DL.save({filename:naam,data});meeMsg('Opgeslagen: '+naam);return}catch(e){if(e&&e.code==='declined'){meeMsg('Download geannuleerd.');return}}}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=naam;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);meeMsg('Download gestart: '+naam+'. Gebeurt er niets? Gebruik Kopieer code.')}catch(e){meeMsg('Downloaden lukt hier niet. Gebruik Kopieer code.')}};
-$('meecode').onclick=async()=>{const c=meeCode(),t=$('meeuit');t.value=c;t.classList.remove('hide');
+$('meecode').onclick=async()=>{if(!meeKan())return;const c=meeCode(),t=$('meeuit');t.value=c;t.classList.remove('hide');
  if(await kopieer(c))meeMsg('Code gekopieerd ('+Math.round(c.length/1024)+' kB). Plak hem in de andere browser.');else{t.focus();t.select();meeMsg('Kopiëren lukte niet vanzelf. De code staat geselecteerd: druk Ctrl+C (of Cmd+C).')}};
-$('meefile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{$('meein').value=t.length>4000?'(bestand '+f.name+' gekozen)':t;$('meein').dataset.f=t;meeImport(t)});e.target.value=''};
+$('meefile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{$('meein').value=t.length>4000?'(bestand '+f.name+' gekozen)':t;$('meein').dataset.f=t;meeRust();meeImport(t)});e.target.value=''};
 $('meekies').onclick=()=>$('meefile').click();
-$('meein').addEventListener('input',()=>{delete $('meein').dataset.f});
+$('meein').addEventListener('input',()=>{delete $('meein').dataset.f;meeRust()});
 $('meeimp').onclick=()=>meeImport($('meein').dataset.f||$('meein').value);
 $('meeundo').onclick=()=>{let bk=null;try{bk=JSON.parse(localStorage.getItem('ictjou-backup'))}catch(e){}const d=bk&&bk.data;if(!d){meeMsg('Er is geen reserve.');return}meeZet(d)};
 $('fcmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcMode=b.dataset.m;bSave();deck=null;fcModeUI();stats();nextCard()});
