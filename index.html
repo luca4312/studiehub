@@ -2063,9 +2063,10 @@ function worker(){
  if(wkReady)return wkReady;
  const src='importScripts("'+PYURL+'pyodide.js");const R='+JSON.stringify(RUNNER)+';const ready=loadPyodide({indexURL:"'+PYURL+'"});ready.then(()=>postMessage({ready:1}),e=>postMessage({fail:String(e)}));let sq=null;onmessage=async e=>{const p=await ready;if(/sqlite3/.test(e.data.code+e.data.pre)){try{sq=sq||p.loadPackage("sqlite3");await sq}catch(x){sq=null}}postMessage({start:1});p.globals.set("_PRE",e.data.pre||"");p.globals.set("_CODE",e.data.code);p.globals.set("_INP",p.toPy(e.data.inp));p.globals.set("_CHECK",e.data.check||"");try{postMessage({res:JSON.parse(p.runPython(R))})}catch(x){postMessage({res:{out:"",err:String(x)}})}};';
  wkReady=new Promise((ok,no)=>{
+  const lang=setTimeout(()=>{if(wk)wk.terminate();no(new Error('laden duurt te lang'))},90000);
   try{wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){no(e);return}
-  wk.onmessage=e=>{if(e.data.ready)ok(wk);if(e.data.fail)no(new Error(e.data.fail))};
-  wk.onerror=e=>no(new Error(e.message||'worker'));
+  wk.onmessage=e=>{if(e.data.ready){clearTimeout(lang);ok(wk)}if(e.data.fail){clearTimeout(lang);no(new Error(e.data.fail))}};
+  wk.onerror=e=>{clearTimeout(lang);no(new Error(e.message||'worker'))};
  });
  wkReady.catch(()=>{wkReady=null});
  return wkReady;
@@ -2434,8 +2435,10 @@ function vraagInleveren(target){
 }
 // Python of SQL kon niet laden (bijv. geen internet): niet als fout rekenen, maar de toets openhouden
 function uitstel(){
- ex.done=false;ex.checking=false;ex.nogeens=true;
- if(ex.eind)ex.eind=Math.max(ex.eind,Date.now()+5*60000);
+ ex.done=false;ex.checking=false;
+ // tweede keer mislukt: tijdslimiet uit, anders levert de timer steeds opnieuw in
+ if(ex.nogeens)ex.eind=null;else if(ex.eind)ex.eind=Math.max(ex.eind,Date.now()+5*60000);
+ ex.nogeens=true;
  saveEx();if(ex.eind)extimer=setInterval(tick,1000);
  if(view==='toets')drawX();
  alertMsg('Python of SQL kon niet laden. Je antwoorden zijn bewaard. Check je internet en lever opnieuw in.',9000);
@@ -2448,13 +2451,14 @@ async function inleveren(){
   else if(x.s==='kv')x.p=(x.ans||'').trim()?null:0;
   else{x.p=0;x.out='';}
  }
+ save();
  const code=ex.items.filter(x=>x.s==='py'||x.s==='sql');
  for(let n=0;n<code.length;n++){
   const x=code[n];
   $('xbox').innerHTML='<h2>Toets wordt nagekeken…</h2><p class="lead">Code-opdracht '+(n+1)+' van '+code.length+' wordt uitgevoerd. De eerste keer Python laden kan even duren.</p>';
   if(!xAnswered(x)){x.out=bad('Niet beantwoord.');continue}
   const div=document.createElement('div');
-  try{const ok=await check(false,{o:x.o,ed:{value:x.ans},res:div,force:true});if(ok===null&&!ex.nogeens){uitstel();return}x.p=ok?1:0}catch(e){x.p=0}
+  try{const ok=await check(false,{o:x.o,ed:{value:x.ans},res:div,force:true});if(ok===null){uitstel();return}x.p=ok?1:0}catch(e){x.p=0}
   x.out=div.innerHTML;
  }
  ex.checking=false;
